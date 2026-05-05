@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - MediCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6faf;
+            --primary-dark: #14527f;
+            --accent: #00bfa5;
+            --danger: #e53935;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --sidebar-bg: #0f2137;
+            --sidebar-hover: #1a3050;
+            --bg: #f0f6fb;
+            --white: #ffffff;
+            --text: #1e2a38;
+            --muted: #5c7a99;
+            --border: #d6e8f5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+        /* ======= LOGIN SCREEN ======= */
+        #loginScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #0d3a5f 50%, #0a2840 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .login-box {
+            background: white;
+            padding: 48px 44px;
+            border-radius: 18px;
+            width: 400px;
+            max-width: 95vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+            text-align: center;
+            animation: slideUp 0.45s ease;
+        }
+        .login-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+        .login-logo span { color: var(--accent); }
+        .login-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+        .login-box label {
+            display: block;
+            text-align: left;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            margin-top: 18px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .login-box input:focus { border-color: var(--primary); }
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            margin-top: 26px;
+            transition: opacity 0.2s;
+        }
+        .login-btn:hover { opacity: 0.9; }
+        .login-error {
+            color: var(--danger);
+            font-size: 0.87rem;
+            margin-top: 12px;
+            display: none;
+        }
+
+
+        /* ======= ADMIN LAYOUT ======= */
+        #adminPanel { display: none; }
+        #adminPanel.visible { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+        }
+        .sidebar-brand {
+            padding: 26px 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+        }
+        .sidebar-brand span { color: var(--accent); }
+        .sidebar-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.35);
+            padding: 20px 20px 8px;
+        }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.75);
+            padding: 13px 20px;
+            text-decoration: none;
+            font-size: 0.93rem;
+            font-weight: 500;
+            transition: all 0.18s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+        .sidebar a.active { border-left: 3px solid var(--accent); padding-left: 17px; }
+        .sidebar-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 12px 0;
+        }
+        .sidebar-bottom a { color: rgba(255,255,255,0.55); }
+        .sidebar-bottom a:hover { color: #fff; }
+
+        .main-content {
+            margin-left: 240px;
+            padding: 28px 32px;
+            flex: 1;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+        .topbar h1 { font-family: 'Playfair Display', serif; font-size: 1.7rem; color: var(--primary-dark); }
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+        .admin-badge {
+            background: var(--primary-dark);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* ======= SECTION PANELS ======= */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* ======= STAT CARDS ======= */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-icon {
+            width: 52px; height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .stat-card h3 { font-size: 1.8rem; font-family: 'Playfair Display', serif; }
+        .stat-card p { color: var(--muted); font-size: 0.88rem; }
+
+        /* ======= TABLE ======= */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.06);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-header h2 { font-size: 1.05rem; font-weight: 600; }
+
+        .search-input {
+            padding: 8px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.88rem;
+            outline: none;
+            width: 200px;
+            transition: border-color 0.2s;
+        }
+        .search-input:focus { border-color: var(--primary); }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            background: #f7fafd;
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        tbody td {
+            padding: 13px 16px;
+            border-bottom: 1px solid #f0f6fb;
+            font-size: 0.91rem;
+            vertical-align: middle;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: #f8fbff; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .status-Pending { background: #fef3c7; color: #b45309; }
+        .status-Approved { background: #d1fae5; color: #065f46; }
+        .status-Cancelled { background: #fee2e2; color: #991b1b; }
+
+        .action-btn {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 5px;
+            transition: opacity 0.15s;
+        }
+        .action-btn:hover { opacity: 0.82; }
+        .btn-approve { background: var(--success); color: white; }
+        .btn-cancel { background: var(--warning); color: white; }
+        .btn-delete { background: var(--danger); color: white; }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--muted);
+        }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+        /* ======= DOCTORS TABLE ======= */
+        .avatar-sm {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        /* ======= ACTIVITY LOG ======= */
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 22px;
+            border-bottom: 1px solid #f0f6fb;
+            font-size: 0.9rem;
+        }
+        .activity-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 9999;
+            transform: translateX(200px);
+            opacity: 0;
+            transition: all 0.35s ease;
+            max-width: 300px;
+        }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--danger); }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar-brand, .sidebar-label, .sidebar a span { display: none; }
+            .sidebar a { justify-content: center; padding: 14px; }
+            .main-content { margin-left: 60px; padding: 20px 16px; }
+        }
+    </style>
+<script src="/api.js"></script>
+</head>
+<body>
+
+<!-- ======= LOGIN SCREEN ======= -->
+<div id="loginScreen">
+    <div class="login-box">
+        <div class="login-logo">Medi<span>Care</span> 🏥</div>
+        <p class="login-sub" id="loginSubtitle">Admin Dashboard</p>
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <div id="confirmPassWrap" style="display:none;margin-top:4px;">
+            <label>Confirm Password</label>
+            <input type="password" id="loginPassConfirm" placeholder="Re-enter password">
+        </div>
+        <button class="login-btn" id="loginBtn" onclick="doLogin()">🔐 Login</button>
+        <p class="login-error" id="loginError" style="display:none;color:#e53935;font-size:0.87rem;margin-top:10px;"></p>
+    </div>
+</div>
+
+<!-- ======= ADMIN PANEL ======= -->
+<div id="adminPanel">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">Medi<span>Care</span></div>
+        <div class="sidebar-label">Main Menu</div>
+        <a class="active" onclick="showSection('dashboard', this)">
+            <span class="sidebar-icon">📊</span><span>Dashboard</span>
+        </a>
+        <a onclick="showSection('appointments', this)">
+            <span class="sidebar-icon">📅</span><span>Appointments</span>
+        </a>
+        <a onclick="showSection('doctors', this)">
+            <span class="sidebar-icon">🩺</span><span>Doctors</span>
+        </a>
+        <a onclick="showSection('patients', this)">
+            <span class="sidebar-icon">👥</span><span>Patients</span>
+        </a>
+        <div class="sidebar-label">System</div>
+        <a onclick="showSection('activity', this)">
+            <span class="sidebar-icon">📋</span><span>Activity Log</span>
+        </a>
+        <a onclick="showSection('messages', this)">
+            <span class="sidebar-icon">✉️</span><span>Messages</span>
+        </a>
+        <div class="sidebar-bottom">
+            <a href="index.html">
+                <span class="sidebar-icon">🏠</span><span>Back to Site</span>
+            </a>
+            <a onclick="resetAdminCredentials()" style="color:rgba(255,120,120,0.75);">
+                <span class="sidebar-icon">🔑</span><span>Reset Password</span>
+            </a>
+            <a onclick="doLogout()">
+                <span class="sidebar-icon">🚪</span><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <h1 id="sectionTitle">Dashboard</h1>
+            <div class="topbar-right">
+                <span id="currentDate" style="color:var(--muted);font-size:0.9rem;"></span>
+                <span class="admin-badge">👤 Admin</span>
+            </div>
+        </div>
+
+        <!-- ====== DASHBOARD ====== -->
+        <section id="sec-dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#e8f4ff;">🩺</div>
+                    <div><h3>10</h3><p>Total Doctors</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#d1fae5;">📅</div>
+                    <div><h3 id="statTotal">0</h3><p>Total Appointments</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#fef3c7;">⏳</div>
+                    <div><h3 id="statPending">0</h3><p>Pending</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#d1fae5;">✅</div>
+                    <div><h3 id="statApproved">0</h3><p>Approved</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#ede9fe;">💰</div>
+                    <div><h3 id="statRevenue">₹0</h3><p>Revenue Collected</p></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>📅 Recent Appointments</h2>
+                    <a onclick="showSection('appointments', document.querySelector('.sidebar a:nth-child(3)'))" style="color:var(--primary);cursor:pointer;font-size:0.9rem;">View All →</a>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Fee</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboardTable">
+                        <tr><td colspan="6"><div class="empty-state"><div class="icon">📋</div><p>No appointments yet. <a href="book.html" style="color:var(--primary);">Book one here</a></p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ====== APPOINTMENTS ====== -->
+        <section id="sec-appointments" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2>All Appointments</h2>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <input class="search-input" type="text" id="bookingIdSearch" placeholder="🆔 Search Booking ID..." style="width:180px;">
+                        <button onclick="searchByBookingId()" style="padding:7px 14px;background:var(--primary);color:white;border:none;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;">Search</button>
+                        <input class="search-input" type="text" placeholder="🔍 Search patient..." oninput="filterTable('apptTable', this.value)" style="width:160px;">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Age/Gender</th>
+                            <th>Phone</th>
+                            <th>Doctor</th>
+                            <th>Date & Time</th>
+                            <th>Fee</th>
+                            <th>Payment</th>
+                            <th>Problem</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="apptTable">
+                        <tr><td colspan="9"><div class="empty-state"><div class="icon">📋</div><p>No appointments yet.</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+
+        <!-- ====== PATIENTS ====== -->
+        <section id="sec-patients" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Registered Patients</h2>
+                    <input class="search-input" type="text" placeholder="🔍 Search patient..." oninput="filterTable('patientsTable', this.value)">
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Patient Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Last Appointment</th><th>Doctor Visited</th></tr>
+                    </thead>
+                    <tbody id="patientsTable">
+                        <tr><td colspan="6"><div class="empty-state"><div class="icon">👥</div><p>No patients yet. They'll appear after appointments are booked.</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ====== DOCTOR AVAILABILITY ====== -->
+        <section id="sec-doctors" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🩺 Doctor Availability</h2>
+                    <input class="search-input" type="text" placeholder="🔍 Search doctor..." oninput="filterTable('doctorsTable', this.value)">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Doctor</th><th>Specialization</th><th>Timings</th>
+                            <th>Hospital</th><th>Rating</th><th>Availability</th>
+                        </tr>
+                    </thead>
+                    <tbody id="doctorsTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ====== MESSAGES ====== -->
+        <section id="sec-messages" class="section">
+            <div class="card">
+                <div class="card-header"><h2>✉️ Contact Messages</h2></div>
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Contact</th><th>Subject</th><th>Message</th><th>Date</th></tr>
+                    </thead>
+                    <tbody id="messagesTable">
+                        <tr><td colspan="5"><div class="empty-state"><div class="icon">✉️</div><p>No messages yet.</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ====== ACTIVITY LOG ====== -->
+        <section id="sec-activity" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Activity Log</h2>
+                    <button onclick="clearLog()" class="action-btn btn-delete">Clear Log</button>
+                </div>
+                <div id="activityLog">
+                    <div class="activity-item">
+                        <div class="activity-dot" style="background:var(--success)"></div>
+                        <div>
+                            <strong>System Started</strong><br>
+                            <span style="color:var(--muted);font-size:0.82rem;">Admin panel initialized</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ======= AUTH =======
+function initLoginScreen() {
+    document.getElementById('loginSubtitle').textContent = 'Admin Dashboard — Secure Login';
+    document.getElementById('loginBtn').textContent = '🔐 Login to Dashboard';
+    if (document.getElementById('confirmPassWrap'))
+        document.getElementById('confirmPassWrap').style.display = 'none';
+}
+
+function showLoginError(msg) {
+    const el = document.getElementById('loginError');
+    el.textContent = '❌ ' + msg;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 4000);
+}
+
+async function doLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    if (!u || !p) { showLoginError('Please fill in all fields.'); return; }
+
+    try {
+        await API.auth.adminLogin(u, p);
+        loginSuccess(u);
+    } catch (err) {
+        showLoginError(err.message || 'Incorrect username or password.');
+        document.getElementById('loginPass').value = '';
+    }
+}
+
+function loginSuccess(username) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').classList.add('visible');
+    loadData();
+    addLog('Admin "' + username + '" logged in successfully', 'success');
+}
+
+function doLogout() {
+    API.auth.adminLogout();
+}
+
+function resetAdminCredentials() {
+    if (confirm('This will log you out. Continue?')) doLogout();
+}
+
+window.addEventListener('load', () => {
+    initLoginScreen();
+    if (API.auth.isAdminLoggedIn()) {
+        const admin = API.auth.getAdmin();
+        loginSuccess(admin.username);
+    }
+});
+
+// ======= SECTION NAV =======
+function showSection(name, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+    document.getElementById('sec-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    const titles = { dashboard: 'Dashboard', appointments: 'Appointments', doctors: 'Doctors', patients: 'Patients', activity: 'Activity Log', messages: 'Contact Messages' };
+    document.getElementById('sectionTitle').textContent = titles[name] || name;
+    if (name === 'appointments') loadAppointmentsTable('apptTable', null);
+    if (name === 'patients') loadPatientsTable();
+    if (name === 'dashboard') loadDashboard();
+    if (name === 'doctors') loadDoctorsTable();
+    if (name === 'messages') loadMessagesTable();
+}
+
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+// ======= DATA MANAGEMENT =======
+async function loadData() {
+    await loadDashboard();
+    await loadDoctorsTable();
+}
+
+async function loadDashboard() {
+    try {
+        const { stats, recentAppointments } = await API.admin.dashboard();
+        document.getElementById('statTotal').textContent   = stats.totalAppts;
+        document.getElementById('statPending').textContent = stats.pendingAppts;
+        document.getElementById('statApproved').textContent = stats.confirmedAppts;
+        document.getElementById('statRevenue').textContent = '₹—';
+        loadAppointmentsTable('dashboardTable', recentAppointments);
+    } catch (err) {
+        console.error('Dashboard load error:', err.message);
+    }
+}
+
+function loadAppointmentsTable(tableId, data) {
+    const appts = data || getAppointments().reverse();
+    const tbody = document.getElementById(tableId);
+    if (appts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">📋</div><p>No appointments yet. <a href="book.html" style="color:var(--primary);">Book one here</a></p></div></td></tr>`;
+        return;
+    }
+    if (tableId === 'dashboardTable') {
+        tbody.innerHTML = appts.map(a => `
+            <tr>
+                <td><code style="font-size:0.8rem;color:var(--primary)">${a.bookingId}</code></td>
+                <td><strong>${a.patientName}</strong></td>
+                <td>${a.doctorName}</td>
+                <td>${formatDate(a.date)} ${a.timeSlot}</td>
+                <td style="font-weight:700;color:var(--primary-dark)">₹${a.total || a.fee || '—'}</td>
+                <td><span style="font-size:0.78rem;background:#f0f6fb;padding:3px 8px;border-radius:10px;">${a.paymentMethod || '—'}</span></td>
+                <td><span class="status-badge status-${a.status}">${a.status}</span></td>
+                <td>
+                    ${a.status === 'Pending' ? `<button class="action-btn btn-approve" onclick="updateStatus('${a.bookingId}', 'Confirmed')">✅ Approve</button>` : ''}
+                    ${a.status !== 'Cancelled' ? `<button class="action-btn btn-cancel" onclick="updateStatus('${a.bookingId}', 'Cancelled')">❌ Cancel</button>` : ''}
+                    <button class="action-btn btn-delete" onclick="deleteAppt('${a.bookingId}')">🗑</button>
+                </td>
+            </tr>`).join('');
+    } else {
+        tbody.innerHTML = appts.map(a => `
+            <tr>
+                <td><code style="font-size:0.8rem;color:var(--primary)">${a.bookingId}</code><br><small style="color:var(--muted);font-size:0.7rem">${a.txnId||''}</small></td>
+                <td><strong>${a.patientName}</strong></td>
+                <td>${a.age} / ${a.gender}</td>
+                <td>${a.phone}</td>
+                <td>${a.doctorName}<br><small style="color:var(--muted)">${a.specialty||''}</small></td>
+                <td>${formatDate(a.date)}<br><small style="color:var(--muted)">${a.timeSlot}</small></td>
+                <td>
+                    <span style="font-weight:700;color:var(--primary-dark)">₹${a.total||a.fee||'—'}</span><br>
+                    <small style="color:var(--muted)">Fee: ₹${a.fee||'—'} + ₹30</small>
+                </td>
+                <td><span style="font-size:0.78rem;background:#f0f6fb;padding:3px 8px;border-radius:10px;">${a.paymentMethod||'—'}</span></td>
+                <td><span title="${a.problem}" style="max-width:100px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.problem}</span></td>
+                <td><span class="status-badge status-${a.status}">${a.status}</span></td>
+                <td>
+                    ${a.status === 'Pending' ? `<button class="action-btn btn-approve" onclick="updateStatus('${a.bookingId}', 'Confirmed')">✅</button>` : ''}
+                    ${a.status !== 'Cancelled' ? `<button class="action-btn btn-cancel" onclick="updateStatus('${a.bookingId}', 'Cancelled')">❌</button>` : ''}
+                    <button class="action-btn btn-delete" onclick="deleteAppt('${a.bookingId}')">🗑</button>
+                </td>
+            </tr>`).join('');
+    }
+}
+
+
+async function loadPatientsTable() {
+    try {
+        const patients = await API.admin.getPatients();
+        const tbody = document.getElementById('patientsTable');
+        if (patients.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">👥</div><p>No patients yet.</p></div></td></tr>`;
+            return;
+        }
+        tbody.innerHTML = patients.map(p => `
+            <tr>
+                <td><strong>${p.name}</strong></td>
+                <td>${p.age || '—'}</td>
+                <td>${p.gender || '—'}</td>
+                <td>${p.phone}</td>
+                <td>${p.email || '—'}</td>
+                <td><button class="action-btn btn-delete" onclick="deletePatient('${p._id}')">🗑 Delete</button></td>
+            </tr>`).join('');
+    } catch (err) {
+        console.error('Patients load error:', err.message);
+    }
+}
+
+async function deletePatient(id) {
+    if (!confirm('Delete this patient and all their appointments?')) return;
+    try {
+        await API.admin.deletePatient(id);
+        loadPatientsTable();
+        showToast('Patient deleted.', 'error');
+        addLog('Patient deleted', 'danger');
+    } catch (err) {
+        alert('Error: ' + err.message);
+    }
+}
+
+async function updateStatus(bookingId, status) {
+    try {
+        await API.appointments.updateStatus(bookingId, status);
+        loadDashboard();
+        loadAppointmentsTable('apptTable', null);
+        showToast(`Appointment ${status.toLowerCase()}!`, status === 'Confirmed' ? 'success' : 'error');
+        addLog(`Appointment ${bookingId} marked as ${status}`, status === 'Confirmed' ? 'success' : 'warning');
+    } catch (err) {
+        alert('Error: ' + err.message);
+    }
+}
+
+async function deleteAppt(bookingId) {
+    if (!confirm('Delete this appointment?')) return;
+    try {
+        await API.appointments.deleteAppointment(bookingId);
+        loadDashboard();
+        loadAppointmentsTable('apptTable', null);
+        showToast('Appointment deleted.', 'error');
+        addLog(`Appointment ${bookingId} deleted`, 'danger');
+    } catch (err) {
+        alert('Error: ' + err.message);
+    }
+}
+
+// ======= DOCTOR AVAILABILITY =======
+async function loadDoctorsTable() {
+    try {
+        const doctors = await API.doctors.getAll();
+        const tbody = document.getElementById('doctorsTable');
+        if (!tbody) return;
+        tbody.innerHTML = doctors.map(d => `
+            <tr>
+                <td><span class="avatar-sm">${d.name.split(' ').slice(-1)[0].slice(0,2).toUpperCase()}</span> ${d.name}</td>
+                <td>${d.specialty}</td>
+                <td>${d.slots && d.slots.length ? d.slots[0] + ' – ' + d.slots[d.slots.length-1] : '—'}</td>
+                <td>MediCare Hospital</td>
+                <td>⭐ 4.8</td>
+                <td>
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                        <div onclick="toggleDoctor('${d.name.replace(/'/g, "\'")}')" style="
+                            width:42px;height:22px;border-radius:11px;
+                            background:${d.available ? 'var(--success,#22c55e)' : '#cbd5e1'};
+                            position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;">
+                            <div style="
+                                position:absolute;top:3px;
+                                left:${d.available ? '22px' : '3px'};
+                                width:16px;height:16px;border-radius:50%;
+                                background:white;transition:left 0.2s;
+                                box-shadow:0 1px 3px rgba(0,0,0,0.2);">
+                            </div>
+                        </div>
+                        <span style="font-size:0.82rem;font-weight:600;color:${d.available ? 'var(--success,#22c55e)' : 'var(--muted,#94a3b8)'}">
+                            ${d.available ? 'Available' : 'Unavailable'}
+                        </span>
+                    </label>
+                </td>
+            </tr>`).join('');
+    } catch(err) {
+        console.error('Failed to load doctors:', err.message);
+    }
+}
+
+async function toggleDoctor(name) {
+    try {
+        const result = await API.doctors.toggle(name);
+        loadDoctorsTable();
+        showToast(`${name} marked as ${result.available ? 'Available' : 'Unavailable'}`, result.available ? 'success' : 'error');
+        addLog(`${name} marked as ${result.available ? 'Available' : 'Unavailable'}`, result.available ? 'success' : 'warning');
+    } catch (err) {
+        alert('Error: ' + err.message);
+    }
+}
+
+async function searchByBookingId() {
+    const q = document.getElementById('bookingIdSearch').value.trim().toUpperCase();
+    if (!q) { loadAppointmentsTable('apptTable', null); return; }
+    try {
+        const appt = await API.appointments.checkStatus(q);
+        loadAppointmentsTable('apptTable', [appt]);
+    } catch (err) {
+        showToast('No appointment found with that ID.', 'error');
+    }
+}
+
+// ======= MESSAGES =======
+async function loadMessagesTable() {
+    try {
+        const msgs = await API.messages.getAll();
+        const tbody = document.getElementById('messagesTable');
+        if (!tbody) return;
+        if (msgs.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="icon">✉️</div><p>No messages yet.</p></div></td></tr>`;
+            return;
+        }
+        tbody.innerHTML = msgs.map(m => `
+            <tr>
+                <td><strong>${m.name}</strong></td>
+                <td>${m.contact}</td>
+                <td><span style="background:#e8f4ff;padding:3px 9px;border-radius:10px;font-size:0.78rem;">${m.subject}</span></td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${m.message}">${m.message}</td>
+                <td>${new Date(m.createdAt).toLocaleDateString('en-IN')}</td>
+            </tr>`).join('');
+    } catch(err) {
+        console.error('Failed to load messages:', err.message);
+    }
+}
+
+// ======= TABLE SEARCH =======
+function filterTable(tableId, q) {
+    q = q.toLowerCase();
+    document.querySelectorAll(`#${tableId} tr`).forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+
+// ======= ACTIVITY LOG =======
+function addLog(text, type) {
+    const colors = { success: 'var(--success)', warning: 'var(--warning)', danger: 'var(--danger)', info: 'var(--primary)' };
+    const color = colors[type] || 'var(--muted)';
+    const time = new Date().toLocaleTimeString('en-IN');
+    const div = document.createElement('div');
+    div.className = 'activity-item';
+    div.innerHTML = `<div class="activity-dot" style="background:${color}"></div><div><strong>${text}</strong><br><span style="color:var(--muted);font-size:0.82rem;">${time}</span></div>`;
+    const log = document.getElementById('activityLog');
+    log.insertBefore(div, log.firstChild);
+}
+
+function clearLog() {
+    document.getElementById('activityLog').innerHTML = '<div class="activity-item"><div class="activity-dot" style="background:var(--muted)"></div><div><strong>Log cleared</strong></div></div>';
+}
+
+// ======= TOAST =======
+function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + (type || '');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ======= DOCTOR AVAILABILITY =======
+const doctorData = [
+    { name: 'Dr. Amit Sharma',    spec: 'Cardiologist',     time: '10 AM–2 PM',  hospital: 'City Care Hospital',    rating: '4.9', initials: 'AS' },
+    { name: 'Dr. Neha Verma',     spec: 'Dermatologist',    time: '12 PM–4 PM',  hospital: 'Skin Health Clinic',    rating: '4.8', initials: 'NV' },
+    { name: 'Dr. Rahul Mehta',    spec: 'Orthopedic',       time: '9 AM–1 PM',   hospital: 'Bone & Joint Center',   rating: '4.7', initials: 'RM' },
+    { name: 'Dr. Priya Nair',     spec: 'Pediatrician',     time: '11 AM–3 PM',  hospital: 'Happy Kids Clinic',     rating: '4.9', initials: 'PN' },
+    { name: 'Dr. Karan Patel',    spec: 'Neurologist',      time: '2 PM–6 PM',   hospital: 'Brain & Spine Hospital',rating: '4.8', initials: 'KP' },
+    { name: 'Dr. Sneha Kulkarni', spec: 'Gynecologist',     time: '10 AM–1 PM',  hospital: "Women's Care Center",   rating: '4.9', initials: 'SK' },
+    { name: 'Dr. Arjun Singh',    spec: 'ENT Specialist',   time: '3 PM–7 PM',   hospital: 'ENT Clinic',            rating: '4.7', initials: 'AS2'},
+    { name: 'Dr. Meera Joshi',    spec: 'Ophthalmologist',  time: '9 AM–12 PM',  hospital: 'Vision Eye Hospital',   rating: '4.8', initials: 'MJ' },
+    { name: 'Dr. Vikram Rao',     spec: 'General Physician',time: '8 AM–11 AM',  hospital: 'Family Health Clinic',  rating: '4.6', initials: 'VR' },
+    { name: 'Dr. Anjali Deshmukh',spec: 'Psychiatrist',     time: '4 PM–8 PM',   hospital: 'Mind Wellness Center',  rating: '4.9', initials: 'AD' },
+];
+
+async function toggleDoctor(name) {
+    try {
+        const result = await API.doctors.toggle(name);
+        await loadDoctorsTable();
+        showToast(`${name} is now ${result.available ? 'Available' : 'Unavailable'}`, result.available ? 'success' : 'error');
+        addLog(`${name} marked as ${result.available ? 'Available' : 'Unavailable'}`, result.available ? 'success' : 'warning');
+    } catch(err) {
+        showToast('Error: ' + err.message, 'error');
+    }
+}
+
+function loadDoctorsTable() {
+    const avail = getDoctorAvailability();
+    const tbody = document.getElementById('doctorsTable');
+    tbody.innerHTML = doctorData.map(d => {
+        const isAvail = avail[d.name] !== false; // default available
+        return `<tr>
+            <td><span class="avatar-sm">${d.initials.slice(0,2)}</span>${d.name}</td>
+            <td>${d.spec}</td>
+            <td>${d.time}</td>
+            <td>${d.hospital}</td>
+            <td>⭐ ${d.rating}</td>
+            <td>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                    <div onclick="toggleDoctor('${d.name}')" style="
+                        width:42px;height:22px;border-radius:11px;
+                        background:${isAvail ? 'var(--success)' : '#cbd5e1'};
+                        position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;">
+                        <div style="
+                            position:absolute;top:3px;
+                            left:${isAvail ? '22px' : '3px'};
+                            width:16px;height:16px;border-radius:50%;
+                            background:white;transition:left 0.2s;
+                            box-shadow:0 1px 3px rgba(0,0,0,0.2);">
+                        </div>
+                    </div>
+                    <span style="font-size:0.82rem;font-weight:600;color:${isAvail ? 'var(--success)' : 'var(--muted)'}">
+                        ${isAvail ? 'Available' : 'Unavailable'}
+                    </span>
+                </label>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+// ======= SEARCH BY BOOKING ID =======
+function searchByBookingId() {
+    const q = document.getElementById('bookingIdSearch').value.trim().toUpperCase();
+    if (!q) { loadAppointmentsTable('apptTable', null); return; }
+    const appts = getAppointments().filter(a => a.id.toUpperCase().includes(q));
+    loadAppointmentsTable('apptTable', appts);
+    if (appts.length === 0) showToast('No appointment found with that ID.', 'error');
+}
+
+// ======= MESSAGES =======
+// loadMessagesTable is defined above using API
+
+// ======= HELPERS =======
+function formatDate(d) {
+    if (!d) return '';
+    return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+</script>
+
+</body>
+</html>

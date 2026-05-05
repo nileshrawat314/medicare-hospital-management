@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - MediCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6faf; --primary-dark: #14527f; --accent: #00bfa5;
+            --bg: #f0f6fb; --white: #fff; --text: #1e2a38; --muted: #5c7a99; --border: #cde0f0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+        header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+        .logo span { color: var(--accent); }
+        nav a { color: rgba(255,255,255,0.85); margin-left: 28px; text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+        nav a:hover { color: #fff; }
+        nav a.admin-btn { background: var(--accent); color: #fff; padding: 8px 18px; border-radius: 20px; }
+
+        /* Hero banner */
+        .about-hero {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white; text-align: center; padding: 64px 20px;
+        }
+        .about-hero h1 { font-family: 'Playfair Display', serif; font-size: 2.4rem; margin-bottom: 14px; }
+        .about-hero p { font-size: 1.05rem; opacity: 0.88; max-width: 560px; margin: 0 auto; line-height: 1.7; }
+
+        .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+        /* Mission */
+        .section { padding: 56px 0; }
+        .section-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--primary-dark); margin-bottom: 14px; }
+        .section-text { color: var(--muted); line-height: 1.8; font-size: 0.97rem; max-width: 680px; }
+
+        .mission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 22px; margin-top: 32px; }
+        .mission-card {
+            background: white; border-radius: 12px; padding: 26px 22px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06); text-align: center;
+            transition: transform 0.2s;
+        }
+        .mission-card:hover { transform: translateY(-4px); }
+        .mission-card .mc-icon { font-size: 2.2rem; margin-bottom: 12px; }
+        .mission-card h3 { color: var(--primary-dark); font-size: 1rem; margin-bottom: 8px; }
+        .mission-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+
+        /* Team */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 20px; margin-top: 30px; }
+        .team-card {
+            background: white; border-radius: 12px; padding: 24px 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06); text-align: center;
+        }
+        .team-avatar {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; font-family: 'Playfair Display', serif; font-size: 1.5rem;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+        }
+        .team-card h4 { font-size: 0.93rem; color: var(--primary-dark); margin-bottom: 4px; }
+        .team-card p { font-size: 0.78rem; color: var(--muted); }
+
+        /* Stats */
+        .stats-banner {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white; padding: 48px 24px; text-align: center;
+        }
+        .stats-row { display: flex; justify-content: center; gap: 60px; flex-wrap: wrap; }
+        .stat-item h3 { font-family: 'Playfair Display', serif; font-size: 2.4rem; }
+        .stat-item p { opacity: 0.8; font-size: 0.9rem; margin-top: 4px; }
+
+        /* Contact */
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 30px; }
+        .contact-info-card {
+            background: white; border-radius: 12px; padding: 28px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+        .contact-item { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+        .contact-icon {
+            width: 42px; height: 42px; background: #e8f4ff; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+        }
+        .contact-item h4 { font-weight: 600; font-size: 0.9rem; color: var(--primary-dark); margin-bottom: 3px; }
+        .contact-item p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+        /* Contact Form */
+        .contact-form-card {
+            background: white; border-radius: 12px; padding: 28px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+        .contact-form-card h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 20px; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 600; font-size: 0.79rem; color: var(--primary-dark); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+        input, select, textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 7px; font-size: 0.93rem; font-family: 'DM Sans', sans-serif; color: var(--text); background: #f8fafc; transition: border-color 0.2s; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+        textarea { resize: none; height: 100px; }
+        .btn-send {
+            width: 100%; padding: 12px; background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; font-size: 0.97rem; font-weight: 600; border: none;
+            border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s;
+        }
+        .btn-send:hover { opacity: 0.9; }
+        .contact-success {
+            display: none; background: #d1fae5; color: #065f46;
+            padding: 10px; border-radius: 7px; font-size: 0.87rem; text-align: center; margin-top: 10px; font-weight: 600;
+        }
+
+        /* Map placeholder */
+        .map-box {
+            background: linear-gradient(135deg, #e8f4ff, #f0fbf8);
+            border: 2px dashed var(--border); border-radius: 12px;
+            height: 180px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; margin-top: 20px;
+            color: var(--muted); font-size: 0.9rem; text-align: center; gap: 8px;
+        }
+        .map-box .map-icon { font-size: 2.5rem; }
+
+        footer { background: var(--primary-dark); color: rgba(255,255,255,0.8); text-align: center; padding: 18px; font-size: 0.9rem; }
+
+        @media (max-width: 680px) { .contact-grid { grid-template-columns: 1fr; } .stats-row { gap: 30px; } }
+    </style>
+<script src="/api.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="logo">Medi<span>Care</span> 🏥</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="book.html">Book Appointment</a>
+        <a href="status.html">Track Appointment</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="about.html">About Us</a>
+        <a href="admin.html" class="admin-btn">Admin</a>
+    </nav>
+</header>
+
+<!-- HERO -->
+<div class="about-hero">
+    <h1>About MediCare 🏥</h1>
+    <p>We are dedicated to making quality healthcare accessible to everyone through our easy-to-use online appointment system.</p>
+</div>
+
+<!-- MISSION -->
+<div class="container">
+    <div class="section">
+        <div class="section-title">Our Mission</div>
+        <p class="section-text">MediCare was built with a simple goal — to remove the barriers between patients and doctors. No more long queues, no more waiting on hold. Our platform connects patients with the right specialist in minutes, anytime and anywhere.</p>
+        <div class="mission-grid">
+            <div class="mission-card">
+                <div class="mc-icon">❤️</div>
+                <h3>Patient First</h3>
+                <p>Every feature we build is designed around making your healthcare journey easier and stress-free.</p>
+            </div>
+            <div class="mission-card">
+                <div class="mc-icon">🔒</div>
+                <h3>Privacy & Trust</h3>
+                <p>Your medical data is completely private. We never share your information with third parties.</p>
+            </div>
+            <div class="mission-card">
+                <div class="mc-icon">⚡</div>
+                <h3>Fast & Simple</h3>
+                <p>Book an appointment in under 2 minutes. No complicated forms or confusing steps.</p>
+            </div>
+            <div class="mission-card">
+                <div class="mc-icon">🩺</div>
+                <h3>Expert Doctors</h3>
+                <p>All our doctors are verified specialists with years of experience in their respective fields.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-banner">
+    <div class="stats-row">
+        <div class="stat-item"><h3>10+</h3><p>Specialist Doctors</p></div>
+        <div class="stat-item"><h3>500+</h3><p>Happy Patients</p></div>
+        <div class="stat-item"><h3>24/7</h3><p>Online Booking</p></div>
+        <div class="stat-item"><h3>98%</h3><p>Satisfaction Rate</p></div>
+        <div class="stat-item"><h3>5+</h3><p>Years of Service</p></div>
+    </div>
+</div>
+
+<!-- TEAM -->
+<div class="container">
+    <div class="section">
+        <div class="section-title">Meet Our Team</div>
+        <p class="section-text">Our dedicated team of professionals work behind the scenes to ensure you get the best healthcare experience.</p>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-avatar">RK</div>
+                <h4>Dr. Rajesh Kumar</h4>
+                <p>Chief Medical Officer</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">SP</div>
+                <h4>Sneha Patil</h4>
+                <p>Head of Operations</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">AM</div>
+                <h4>Arjun Mishra</h4>
+                <p>Lead Developer</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">PD</div>
+                <h4>Priya Desai</h4>
+                <p>Patient Care Manager</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="section" id="contact">
+        <div class="section-title">Contact Us</div>
+        <p class="section-text">Have questions or need help? We'd love to hear from you. Reach out to us anytime.</p>
+
+        <div class="contact-grid">
+            <div class="contact-info-card">
+                <div class="contact-item">
+                    <div class="contact-icon">📍</div>
+                    <div>
+                        <h4>Our Address</h4>
+                        <p>MediCare Hospital, 4th Floor,<br>Health Tower, MG Road,<br>Mumbai, Maharashtra — 400001</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">📞</div>
+                    <div>
+                        <h4>Phone</h4>
+                        <p>1800-MED-CARE (Toll Free)<br>+91 98765 43210</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">📧</div>
+                    <div>
+                        <h4>Email</h4>
+                        <p>support@medicare.in<br>appointments@medicare.in</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">🕐</div>
+                    <div>
+                        <h4>Working Hours</h4>
+                        <p>Mon – Sat: 8:00 AM – 8:00 PM<br>Sunday: 10:00 AM – 4:00 PM</p>
+                    </div>
+                </div>
+                <div class="map-box">
+                    <div class="map-icon">🗺️</div>
+                    <p>MediCare Hospital<br>Mumbai, Maharashtra</p>
+                </div>
+            </div>
+
+            <div class="contact-form-card">
+                <h3>✉️ Send us a Message</h3>
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" id="ct-name" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>Phone / Email</label>
+                    <input type="text" id="ct-contact" placeholder="Phone number or email">
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="ct-subject">
+                        <option value="">Select subject</option>
+                        <option>Appointment Query</option>
+                        <option>Doctor Information</option>
+                        <option>Billing & Payment</option>
+                        <option>Technical Support</option>
+                        <option>Feedback / Complaint</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="ct-message" placeholder="Write your message here..."></textarea>
+                </div>
+                <button class="btn-send" onclick="sendMessage()">📨 Send Message</button>
+                <div class="contact-success" id="contactSuccess">✅ Message sent! We'll get back to you within 24 hours.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>© 2026 MediCare — Online Doctor Appointment System | All Rights Reserved</footer>
+
+<script>
+async function sendMessage() {
+    const name    = document.getElementById('ct-name').value.trim();
+    const contact = document.getElementById('ct-contact').value.trim();
+    const subject = document.getElementById('ct-subject').value;
+    const message = document.getElementById('ct-message').value.trim();
+    if (!name || !contact || !subject || !message) return alert('Please fill all fields.');
+
+    try {
+        await API.messages.send({ name, contact, subject, message });
+        document.getElementById('ct-name').value    = '';
+        document.getElementById('ct-contact').value = '';
+        document.getElementById('ct-subject').value = '';
+        document.getElementById('ct-message').value = '';
+        document.getElementById('contactSuccess').style.display = 'block';
+        setTimeout(() => document.getElementById('contactSuccess').style.display = 'none', 4000);
+    } catch (err) {
+        alert('Failed to send message: ' + err.message);
+    }
+}
+</script>
+</body>
+</html>

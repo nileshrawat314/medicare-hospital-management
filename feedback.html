@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback & Ratings - MediCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6faf; --primary-dark: #14527f; --accent: #00bfa5;
+            --bg: #f0f6fb; --white: #fff; --text: #1e2a38; --muted: #5c7a99; --border: #cde0f0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+        header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+        .logo span { color: var(--accent); }
+        nav a { color: rgba(255,255,255,0.85); margin-left: 28px; text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+        nav a:hover { color: #fff; }
+        nav a.admin-btn { background: var(--accent); color: #fff; padding: 8px 18px; border-radius: 20px; }
+
+        .page-title { text-align: center; padding: 44px 20px 16px; }
+        .page-title h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary-dark); }
+        .page-title p { color: var(--muted); margin-top: 8px; }
+
+        .content-wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+        /* Feedback Form */
+        .feedback-form-card {
+            background: white; border-radius: 14px; padding: 28px;
+            box-shadow: 0 6px 28px rgba(0,0,0,0.07);
+        }
+        .card-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 20px; }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; font-size: 0.8rem; color: var(--primary-dark); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+        input, select, textarea {
+            width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+            border-radius: 7px; font-size: 0.93rem; font-family: 'DM Sans', sans-serif;
+            color: var(--text); background: #f8fafc; transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+        textarea { resize: none; height: 90px; }
+
+        /* Star Rating */
+        .star-group { margin-bottom: 16px; }
+        .stars { display: flex; gap: 6px; margin-top: 6px; }
+        .star {
+            font-size: 1.8rem; cursor: pointer; color: #d1d5db;
+            transition: color 0.15s, transform 0.15s;
+            user-select: none;
+        }
+        .star:hover, .star.active { color: #f59e0b; transform: scale(1.15); }
+        .star-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+        .btn-submit {
+            width: 100%; padding: 12px; background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; font-size: 1rem; font-weight: 600; border: none;
+            border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s;
+        }
+        .btn-submit:hover { opacity: 0.9; }
+
+        .success-msg {
+            display: none; background: #d1fae5; color: #065f46;
+            padding: 12px 16px; border-radius: 8px; font-size: 0.88rem;
+            font-weight: 600; text-align: center; margin-top: 12px;
+        }
+
+        /* Reviews display */
+        .reviews-card {
+            background: white; border-radius: 14px; padding: 28px;
+            box-shadow: 0 6px 28px rgba(0,0,0,0.07);
+        }
+        .overall-rating { text-align: center; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+        .overall-rating .big-num { font-family: 'Playfair Display', serif; font-size: 3.5rem; color: var(--primary-dark); line-height: 1; }
+        .overall-rating .big-stars { font-size: 1.3rem; color: #f59e0b; margin: 4px 0; }
+        .overall-rating .total-reviews { font-size: 0.82rem; color: var(--muted); }
+
+        .rating-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.8rem; }
+        .rating-bar .bar-label { width: 40px; color: var(--muted); flex-shrink: 0; }
+        .bar-track { flex: 1; height: 7px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; background: #f59e0b; border-radius: 4px; transition: width 0.6s ease; }
+        .bar-count { width: 24px; text-align: right; color: var(--muted); flex-shrink: 0; }
+
+        .reviews-list { margin-top: 16px; }
+        .review-item {
+            padding: 14px 0; border-bottom: 1px solid var(--bg);
+        }
+        .review-item:last-child { border-bottom: none; }
+        .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+        .reviewer-name { font-weight: 600; font-size: 0.9rem; }
+        .review-stars { color: #f59e0b; font-size: 0.85rem; }
+        .review-doctor { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+        .review-date { font-size: 0.74rem; color: var(--muted); }
+        .review-text { font-size: 0.86rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+        .empty-reviews { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 30px 0; }
+
+        footer { background: var(--primary-dark); color: rgba(255,255,255,0.8); text-align: center; padding: 18px; font-size: 0.9rem; }
+
+        @media (max-width: 680px) { .content-wrap { grid-template-columns: 1fr; } }
+    </style>
+<script src="/api.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="logo">Medi<span>Care</span> 🏥</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="book.html">Book Appointment</a>
+        <a href="status.html">Track Appointment</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="about.html">About Us</a>
+        <a href="admin.html" class="admin-btn">Admin</a>
+    </nav>
+</header>
+
+<div class="page-title">
+    <h1>⭐ Feedback & Ratings</h1>
+    <p>Share your experience and help others choose the right doctor</p>
+</div>
+
+<div class="content-wrap">
+
+    <!-- FEEDBACK FORM -->
+    <div class="feedback-form-card">
+        <div class="card-title">📝 Write a Review</div>
+
+        <div class="form-group">
+            <label>Your Name *</label>
+            <input type="text" id="fb-name" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+            <label>Select Doctor *</label>
+            <select id="fb-doctor">
+                <option value="">Choose a doctor</option>
+                <option>Dr. Amit Sharma — Cardiologist</option>
+                <option>Dr. Neha Verma — Dermatologist</option>
+                <option>Dr. Rahul Mehta — Orthopedic</option>
+                <option>Dr. Priya Nair — Pediatrician</option>
+                <option>Dr. Karan Patel — Neurologist</option>
+                <option>Dr. Sneha Kulkarni — Gynecologist</option>
+                <option>Dr. Arjun Singh — ENT Specialist</option>
+                <option>Dr. Meera Joshi — Ophthalmologist</option>
+                <option>Dr. Vikram Rao — General Physician</option>
+                <option>Dr. Anjali Deshmukh — Psychiatrist</option>
+            </select>
+        </div>
+
+        <div class="star-group">
+            <label>Your Rating *</label>
+            <div class="stars" id="starRow">
+                <span class="star" onclick="setRating(1)" data-val="1">★</span>
+                <span class="star" onclick="setRating(2)" data-val="2">★</span>
+                <span class="star" onclick="setRating(3)" data-val="3">★</span>
+                <span class="star" onclick="setRating(4)" data-val="4">★</span>
+                <span class="star" onclick="setRating(5)" data-val="5">★</span>
+            </div>
+            <div class="star-label" id="starLabel">Click a star to rate</div>
+        </div>
+
+        <div class="form-group">
+            <label>Your Comment *</label>
+            <textarea id="fb-comment" placeholder="Tell others about your experience with the doctor..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Booking ID (optional)</label>
+            <input type="text" id="fb-bookingid" placeholder="e.g. APPT-4821">
+        </div>
+
+        <button class="btn-submit" onclick="submitFeedback()">⭐ Submit Review</button>
+        <div class="success-msg" id="successMsg">✅ Thank you! Your review has been submitted.</div>
+    </div>
+
+    <!-- REVIEWS DISPLAY -->
+    <div class="reviews-card">
+        <div class="card-title">💬 Patient Reviews</div>
+        <div class="overall-rating">
+            <div class="big-num" id="avgRating">—</div>
+            <div class="big-stars" id="avgStars">☆☆☆☆☆</div>
+            <div class="total-reviews" id="totalReviews">No reviews yet</div>
+        </div>
+        <div id="ratingBars"></div>
+        <div class="reviews-list" id="reviewsList">
+            <div class="empty-reviews">No reviews yet.<br>Be the first to share your experience! 😊</div>
+        </div>
+    </div>
+
+</div>
+
+<footer>© 2026 MediCare — Online Doctor Appointment System | All Rights Reserved</footer>
+
+<script>
+let selectedRating = 0;
+const starLabels = ['', 'Poor 😞', 'Fair 😐', 'Good 🙂', 'Very Good 😊', 'Excellent 🤩'];
+
+function setRating(val) {
+    selectedRating = val;
+    document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < val));
+    document.getElementById('starLabel').textContent = starLabels[val];
+}
+
+async function submitFeedback() {
+    const name    = document.getElementById('fb-name').value.trim();
+    const doctor  = document.getElementById('fb-doctor').value;
+    const comment = document.getElementById('fb-comment').value.trim();
+
+    if (!name) return alert('Please enter your name.');
+    if (!doctor) return alert('Please select a doctor.');
+    if (!selectedRating) return alert('Please give a star rating.');
+    if (!comment) return alert('Please write a comment.');
+
+    // Check login
+    if (!API.auth.isLoggedIn()) {
+        alert('Please login first to submit feedback.');
+        window.location.href = 'login.html';
+        return;
+    }
+
+    try {
+        await API.feedback.submit({
+            name, doctorName: doctor,
+            rating: selectedRating, comment,
+            bookingId: document.getElementById('fb-bookingid').value.trim()
+        });
+
+        // Reset form
+        document.getElementById('fb-name').value = '';
+        document.getElementById('fb-doctor').value = '';
+        document.getElementById('fb-comment').value = '';
+        document.getElementById('fb-bookingid').value = '';
+        selectedRating = 0;
+        document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+        document.getElementById('starLabel').textContent = 'Click a star to rate';
+        document.getElementById('successMsg').style.display = 'block';
+        setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3500);
+
+        loadReviews();
+    } catch (err) {
+        alert('Failed to submit: ' + err.message);
+    }
+}
+
+async function loadReviews() {
+    try {
+        const feedbacks = await API.feedback.getPublic();
+    const list = document.getElementById('reviewsList');
+
+    if (feedbacks.length === 0) {
+        list.innerHTML = '<div class="empty-reviews">No reviews yet.<br>Be the first to share your experience! 😊</div>';
+        document.getElementById('avgRating').textContent = '—';
+        document.getElementById('avgStars').textContent = '☆☆☆☆☆';
+        document.getElementById('totalReviews').textContent = 'No reviews yet';
+        document.getElementById('ratingBars').innerHTML = '';
+        return;
+    }
+
+    // Average
+    const avg = feedbacks.reduce((s, f) => s + f.rating, 0) / feedbacks.length;
+    document.getElementById('avgRating').textContent = avg.toFixed(1);
+    document.getElementById('avgStars').textContent = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
+    document.getElementById('totalReviews').textContent = `Based on ${feedbacks.length} review${feedbacks.length > 1 ? 's' : ''}`;
+
+    // Rating bars
+    const counts = [0,0,0,0,0];
+    feedbacks.forEach(f => counts[f.rating - 1]++);
+    document.getElementById('ratingBars').innerHTML = [5,4,3,2,1].map(r => `
+        <div class="rating-bar">
+            <span class="bar-label">${r} ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${feedbacks.length ? (counts[r-1]/feedbacks.length*100) : 0}%"></div></div>
+            <span class="bar-count">${counts[r-1]}</span>
+        </div>`).join('');
+
+    // Reviews list
+    list.innerHTML = [...feedbacks].reverse().map(f => `
+        <div class="review-item">
+            <div class="review-header">
+                <div>
+                    <span class="reviewer-name">👤 ${f.name}</span>
+                    <span style="margin-left:8px;" class="review-doctor">${f.doctor.split('—')[0].trim()}</span>
+                </div>
+                <div style="text-align:right;">
+                    <div class="review-stars">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</div>
+                    <div class="review-date">${f.date}</div>
+                </div>
+            </div>
+            <div class="review-text">"${f.comment}"</div>
+        </div>`).join('');
+}
+
+loadReviews();
+    } catch (err) {
+        console.error('Could not load reviews:', err.message);
+    }
+}
+
+window.addEventListener('load', loadReviews);
+</script>
+</body>
+</html>

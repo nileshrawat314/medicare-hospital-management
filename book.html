@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - MediCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6faf;
+            --primary-dark: #14527f;
+            --accent: #00bfa5;
+            --bg: #f0f6fb;
+            --white: #ffffff;
+            --text: #1e2a38;
+            --muted: #5c7a99;
+            --border: #cde0f0;
+            --success: #10b981;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white; padding: 18px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+        .logo span { color: var(--accent); }
+        nav a { color: rgba(255,255,255,0.85); margin-left: 28px; text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+        nav a:hover { color: #fff; }
+        nav a.admin-btn { background: var(--accent); color: #fff; padding: 8px 18px; border-radius: 20px; }
+
+        .page-title { text-align: center; padding: 36px 20px 10px; }
+        .page-title h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary-dark); }
+        .page-title p { color: var(--muted); margin-top: 8px; }
+
+        /* STEPS */
+        .steps { display: flex; justify-content: center; align-items: flex-start; margin: 24px auto 32px; max-width: 480px; }
+        .step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; position: relative; }
+        .step:not(:last-child)::after {
+            content: ''; position: absolute; top: 17px; left: 62%; width: 76%; height: 2px;
+            background: var(--border); z-index: 0; transition: background 0.4s;
+        }
+        .step.done:not(:last-child)::after { background: var(--accent); }
+        .step-circle {
+            width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border);
+            background: white; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.88rem; color: var(--muted); z-index: 1; transition: all 0.3s;
+        }
+        .step.active .step-circle { border-color: var(--primary); background: var(--primary); color: white; }
+        .step.done .step-circle { border-color: var(--accent); background: var(--accent); color: white; }
+        .step-label { font-size: 0.76rem; color: var(--muted); font-weight: 500; text-align: center; }
+        .step.active .step-label { color: var(--primary); font-weight: 700; }
+        .step.done .step-label { color: var(--accent); }
+
+        /* CONTAINER */
+        .form-container {
+            max-width: 600px; margin: 0 auto 60px;
+            background: var(--white); padding: 36px 40px;
+            border-radius: 14px; box-shadow: 0 6px 28px rgba(0,0,0,0.08);
+        }
+        .section-page { display: none; }
+        .section-page.active { display: block; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { margin-bottom: 18px; }
+        label {
+            display: block; font-weight: 600; font-size: 0.83rem; color: var(--primary-dark);
+            margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
+        }
+        input, select, textarea {
+            width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 7px;
+            font-size: 0.95rem; font-family: 'DM Sans', sans-serif; color: var(--text);
+            background: #f8fafc; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,111,175,0.12); background: #fff;
+        }
+        textarea { resize: none; height: 90px; }
+
+        /* DOCTOR FEE CARD */
+        .doctor-fee-card {
+            display: none; background: linear-gradient(135deg, #e8f4ff, #f0fbf8);
+            border: 1.5px solid var(--border); border-radius: 10px; padding: 14px 18px;
+            margin-top: -10px; margin-bottom: 18px; align-items: center;
+            justify-content: space-between; gap: 12px; animation: fadeIn 0.3s ease;
+        }
+        .doctor-fee-card.show { display: flex; }
+        .doc-info { display: flex; align-items: center; gap: 12px; }
+        .doc-avatar {
+            width: 46px; height: 46px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; font-weight: 700; font-size: 0.9rem;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .doc-name { font-weight: 600; font-size: 0.93rem; }
+        .doc-spec { font-size: 0.8rem; color: var(--muted); }
+        .fee-tag {
+            background: var(--primary-dark); color: white; padding: 8px 16px;
+            border-radius: 20px; font-weight: 700; font-size: 1rem; white-space: nowrap; text-align: center;
+        }
+        .fee-tag small { font-size: 0.66rem; font-weight: 400; opacity: 0.8; display: block; }
+
+        .btn-submit {
+            width: 100%; padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; font-size: 1rem; font-weight: 600; border: none;
+            border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+            transition: opacity 0.2s, transform 0.2s; margin-top: 8px;
+        }
+        .btn-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn-back {
+            width: 100%; padding: 11px; background: transparent; color: var(--muted);
+            font-size: 0.95rem; font-weight: 600; border: 1.5px solid var(--border);
+            border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+            margin-top: 10px; transition: all 0.2s;
+        }
+        .btn-back:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* SUMMARY BOX */
+        .summary-box {
+            background: #f7fafd; border: 1.5px solid var(--border);
+            border-radius: 10px; padding: 20px; margin-bottom: 24px;
+        }
+        .summary-box h3 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 14px; }
+        .summary-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 7px 0; font-size: 0.91rem; border-bottom: 1px dashed #dde8f2;
+        }
+        .summary-row:last-child { border-bottom: none; }
+        .summary-row .sl { color: var(--muted); }
+        .summary-row .sv { font-weight: 600; }
+        .summary-total {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0 0; margin-top: 10px; border-top: 2px solid var(--primary);
+        }
+        .summary-total .sl { font-weight: 700; color: var(--primary-dark); font-size: 1rem; }
+        .summary-total .sv { font-weight: 700; color: var(--primary); font-size: 1.28rem; }
+
+        /* PAYMENT TABS */
+        .pay-section-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 14px; font-weight: 600; }
+        .payment-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .pay-tab {
+            flex: 1; min-width: 90px; padding: 11px 6px; border: 2px solid var(--border);
+            border-radius: 10px; text-align: center; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600;
+            background: white; transition: all 0.2s; color: var(--muted);
+        }
+        .pay-tab:hover { border-color: var(--primary); color: var(--primary); }
+        .pay-tab.active { border-color: var(--primary); background: #e8f4ff; color: var(--primary); }
+        .pay-tab .ti { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+
+        .pay-panel { display: none; }
+        .pay-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+        /* CARD */
+        .card-visual {
+            background: linear-gradient(135deg, #0f2d4a, #1a6faf);
+            border-radius: 14px; padding: 22px 24px; color: white;
+            margin-bottom: 20px; position: relative; overflow: hidden;
+        }
+        .card-visual::before {
+            content: ''; position: absolute; width: 180px; height: 180px; border-radius: 50%;
+            background: rgba(255,255,255,0.06); top: -70px; right: -50px;
+        }
+        .card-chip { font-size: 1.7rem; margin-bottom: 18px; display: block; }
+        .card-num-disp { font-size: 1rem; letter-spacing: 3px; margin-bottom: 14px; font-weight: 300; }
+        .card-bot { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.8; }
+
+        /* UPI */
+        .upi-box {
+            background: #f7fafd; border: 2px dashed var(--border);
+            border-radius: 12px; padding: 26px; text-align: center; margin-bottom: 16px;
+        }
+        .upi-methods { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+        .upi-app {
+            padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 8px;
+            cursor: pointer; font-weight: 600; font-size: 0.83rem; transition: all 0.2s; background: white;
+        }
+        .upi-app:hover, .upi-app.selected { border-color: var(--primary); background: #e8f4ff; color: var(--primary); }
+
+        /* NET BANKING */
+        .bank-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+        .bank-option {
+            padding: 11px 6px; border: 1.5px solid var(--border); border-radius: 8px;
+            text-align: center; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+            transition: all 0.2s; background: white;
+        }
+        .bank-option:hover, .bank-option.selected { border-color: var(--primary); background: #e8f4ff; color: var(--primary); }
+        .bank-option .bi { font-size: 1.4rem; display: block; margin-bottom: 3px; }
+
+        /* PROCESSING */
+        .processing-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.88);
+            z-index: 2000; align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+        }
+        .processing-overlay.show { display: flex; }
+        .spinner {
+            width: 50px; height: 50px; border: 4px solid var(--border);
+            border-top-color: var(--primary); border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* SUCCESS MODAL */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+            z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: white; padding: 40px 36px; border-radius: 18px;
+            text-align: center; max-width: 420px; width: 92%; animation: popIn 0.35s ease;
+        }
+        .modal-icon { font-size: 3.5rem; margin-bottom: 14px; }
+        .modal h2 { font-family: 'Playfair Display', serif; color: var(--primary-dark); margin-bottom: 8px; }
+        .modal > p { color: var(--muted); font-size: 0.9rem; margin-bottom: 4px; }
+        .receipt-box {
+            background: #f0f6fb; border-radius: 10px; padding: 14px 18px;
+            margin: 14px 0; text-align: left;
+        }
+        .rrow {
+            display: flex; justify-content: space-between; font-size: 0.86rem;
+            padding: 5px 0; border-bottom: 1px dashed #cde0f0;
+        }
+        .rrow:last-child { border-bottom: none; }
+        .rl { color: var(--muted); }
+        .rv { font-weight: 600; }
+        .rtotal { color: var(--primary) !important; font-weight: 700 !important; font-size: 1rem !important; }
+        .modal-btn {
+            padding: 12px 30px; background: var(--accent); color: white; border-radius: 8px;
+            font-weight: 600; margin-top: 14px; cursor: pointer; border: none;
+            font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+        }
+
+        footer { background: var(--primary-dark); color: rgba(255,255,255,0.8); text-align: center; padding: 18px; font-size: 0.9rem; }
+
+
+        /* ===== PHONE SMS POPUP ===== */
+        .phone-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.78); z-index: 3000;
+            align-items: center; justify-content: center;
+        }
+        .phone-overlay.show { display: flex; }
+        .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+        .phone-label { color: rgba(255,255,255,0.85); font-size: 0.88rem; font-weight: 600; letter-spacing: 0.3px; }
+        .phone-frame {
+            width: 280px; background: #111; border-radius: 42px;
+            padding: 14px 10px;
+            box-shadow: 0 0 0 2px #333, 0 0 0 4px #111, 0 30px 60px rgba(0,0,0,0.8);
+            animation: phoneUp 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+        @keyframes phoneUp { from { transform: translateY(60px) scale(0.85); opacity:0; } to { transform: translateY(0) scale(1); opacity:1; } }
+        .phone-notch {
+            width: 80px; height: 20px; background: #111;
+            border-radius: 0 0 14px 14px; margin: 0 auto 6px;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .notch-cam { width: 7px; height: 7px; background: #2a2a2a; border-radius: 50%; border:1px solid #333; }
+        .notch-bar { width: 36px; height: 4px; background: #2a2a2a; border-radius: 3px; }
+        .phone-screen {
+            background: linear-gradient(160deg, #1b2c4f 0%, #0c1a2e 100%);
+            border-radius: 30px; overflow: hidden; min-height: 440px;
+        }
+        .phone-statusbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 18px 4px; font-size: 0.68rem; color: white; font-weight: 600;
+        }
+        .statusbar-right { display: flex; gap: 4px; align-items: center; }
+        .phone-lockarea { padding: 8px 14px 14px; }
+        .lock-clock { text-align: center; margin-bottom: 14px; color: white; }
+        .lock-clock .lc-time { font-size: 2.6rem; font-weight: 200; letter-spacing: -1px; display:block; }
+        .lock-clock .lc-date { font-size: 0.78rem; opacity: 0.7; }
+        .sms-notif-card {
+            background: rgba(255,255,255,0.11); backdrop-filter: blur(20px);
+            border-radius: 14px; padding: 12px 13px;
+            border: 1px solid rgba(255,255,255,0.14);
+            animation: notifDrop 0.45s cubic-bezier(0.34,1.3,0.64,1) 0.35s both;
+        }
+        @keyframes notifDrop { from { transform: translateY(-25px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+        .sms-notif-header { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+        .sms-notif-appicon {
+            width: 26px; height: 26px; border-radius: 7px;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink:0;
+        }
+        .sms-notif-appname { color: rgba(255,255,255,0.6); font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .sms-notif-time { margin-left: auto; color: rgba(255,255,255,0.4); font-size: 0.65rem; }
+        .sms-notif-sender { color: white; font-weight: 700; font-size: 0.8rem; margin-bottom: 4px; }
+        .sms-notif-body { color: rgba(255,255,255,0.8); font-size: 0.73rem; line-height: 1.55; }
+        .sms-notif-body .hl { color: #4ade80; font-weight: 600; }
+        .phone-hint { text-align: center; color: rgba(255,255,255,0.25); font-size: 0.62rem; margin-top: 14px; }
+        .phone-hint-bar { width: 50px; height: 3px; background: rgba(255,255,255,0.2); border-radius: 2px; margin: 6px auto 0; }
+        .phone-close-btn {
+            background: rgba(255,255,255,0.14); color: white;
+            border: 1.5px solid rgba(255,255,255,0.28);
+            padding: 10px 30px; border-radius: 20px; font-size: 0.88rem;
+            font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+        }
+        .phone-close-btn:hover { background: rgba(255,255,255,0.24); }
+
+        @keyframes popIn { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+<script src="/api.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="logo">Medi<span>Care</span> 🏥</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="book.html" class="active">Book Appointment</a>
+        <a href="login.html">My Account</a>
+        <a href="status.html">Track Appointment</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="about.html">About Us</a>
+        <a href="admin.html" class="admin-btn">Admin</a>
+    </nav>
+</header>
+
+<div class="page-title">
+    <h1>📅 Book Your Appointment</h1>
+    <p>3 simple steps — Details → Review & Pay → Confirmed!</p>
+</div>
+
+<!-- Step Indicator -->
+<div class="steps">
+    <div class="step active" id="step1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Your Details</div>
+    </div>
+    <div class="step" id="step2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Review & Pay</div>
+    </div>
+    <div class="step" id="step3">
+        <div class="step-circle">✓</div>
+        <div class="step-label">Confirmed</div>
+    </div>
+</div>
+
+<div class="form-container">
+
+    <!-- ===== PAGE 1: DETAILS ===== -->
+    <div class="section-page active" id="page1">
+        <form id="appointmentForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Patient Name *</label>
+                    <input type="text" name="patient_name" placeholder="e.g. Rahul Mehta" required>
+                </div>
+                <div class="form-group">
+                    <label>Age *</label>
+                    <input type="number" name="age" min="1" max="120" placeholder="Age" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Gender *</label>
+                    <select name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" name="phone" placeholder="10-digit number" pattern="[0-9]{10}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Select Doctor *</label>
+                <select name="doctor" id="doctorSelect" required onchange="onDoctorChange(this)">
+                    <option value="">Choose a Doctor</option>
+                    <option value="Dr. Amit Sharma|Cardiologist|800|AS">Dr. Amit Sharma — Cardiologist — ₹800</option>
+                    <option value="Dr. Neha Verma|Dermatologist|600|NV">Dr. Neha Verma — Dermatologist — ₹600</option>
+                    <option value="Dr. Rahul Mehta|Orthopedic|700|RM">Dr. Rahul Mehta — Orthopedic — ₹700</option>
+                    <option value="Dr. Priya Nair|Pediatrician|500|PN">Dr. Priya Nair — Pediatrician — ₹500</option>
+                    <option value="Dr. Karan Patel|Neurologist|900|KP">Dr. Karan Patel — Neurologist — ₹900</option>
+                    <option value="Dr. Sneha Kulkarni|Gynecologist|700|SK">Dr. Sneha Kulkarni — Gynecologist — ₹700</option>
+                    <option value="Dr. Arjun Singh|ENT Specialist|550|AS2">Dr. Arjun Singh — ENT Specialist — ₹550</option>
+                    <option value="Dr. Meera Joshi|Ophthalmologist|650|MJ">Dr. Meera Joshi — Ophthalmologist — ₹650</option>
+                    <option value="Dr. Vikram Rao|General Physician|400|VR">Dr. Vikram Rao — General Physician — ₹400</option>
+                    <option value="Dr. Anjali Deshmukh|Psychiatrist|1000|AD">Dr. Anjali Deshmukh — Psychiatrist — ₹1000</option>
+                </select>
+            </div>
+
+            <!-- Doctor Fee Preview Card -->
+            <div class="doctor-fee-card" id="docFeeCard">
+                <div class="doc-info">
+                    <div class="doc-avatar" id="docAvatar">--</div>
+                    <div>
+                        <div class="doc-name" id="docNameDisplay">--</div>
+                        <div class="doc-spec" id="docSpecDisplay">--</div>
+                    </div>
+                </div>
+                <div class="fee-tag">
+                    ₹<span id="docFeeDisplay">--</span>
+                    <small>Consultation Fee</small>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Appointment Date *</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Preferred Time *</label>
+                    <input type="time" name="time" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Describe Your Problem *</label>
+                <textarea name="problem" placeholder="Briefly describe your symptoms..." required></textarea>
+            </div>
+            <button type="submit" class="btn-submit">Continue to Payment →</button>
+        </form>
+    </div>
+
+    <!-- ===== PAGE 2: PAYMENT ===== -->
+    <div class="section-page" id="page2">
+
+        <div class="summary-box">
+            <h3>📋 Appointment Summary</h3>
+            <div class="summary-row"><span class="sl">Patient</span><span class="sv" id="sum-patient">--</span></div>
+            <div class="summary-row"><span class="sl">Doctor</span><span class="sv" id="sum-doctor">--</span></div>
+            <div class="summary-row"><span class="sl">Specialization</span><span class="sv" id="sum-spec">--</span></div>
+            <div class="summary-row"><span class="sl">Date & Time</span><span class="sv" id="sum-datetime">--</span></div>
+            <div class="summary-row"><span class="sl">Consultation Fee</span><span class="sv" id="sum-fee">--</span></div>
+            <div class="summary-row"><span class="sl">Booking Charge</span><span class="sv">₹30</span></div>
+            <div class="summary-total">
+                <span class="sl">Total Payable</span>
+                <span class="sv" id="sum-total">--</span>
+            </div>
+        </div>
+
+        <p class="pay-section-title">💳 Choose Payment Method</p>
+        <div class="payment-tabs">
+            <button class="pay-tab active" onclick="switchTab('card',this)"><span class="ti">💳</span>Card</button>
+            <button class="pay-tab" onclick="switchTab('upi',this)"><span class="ti">📱</span>UPI</button>
+            <button class="pay-tab" onclick="switchTab('netbanking',this)"><span class="ti">🏦</span>Net Banking</button>
+            <button class="pay-tab" onclick="switchTab('cash',this)"><span class="ti">💵</span>Pay at Clinic</button>
+        </div>
+
+        <!-- CARD -->
+        <div class="pay-panel active" id="panel-card">
+            <div class="card-visual">
+                <span class="card-chip">💳</span>
+                <div class="card-num-disp" id="cardNumDisp">•••• •••• •••• ••••</div>
+                <div class="card-bot">
+                    <span id="cardNameDisp">YOUR NAME</span>
+                    <span id="cardExpDisp">MM/YY</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Card Number</label>
+                <input type="text" id="cardNum" maxlength="19" placeholder="1234 5678 9012 3456" oninput="fmtCard(this)">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Cardholder Name</label>
+                    <input type="text" id="cardName" placeholder="Name on card" oninput="document.getElementById('cardNameDisp').textContent=this.value.toUpperCase()||'YOUR NAME'">
+                </div>
+                <div class="form-group">
+                    <label>Expiry (MM/YY)</label>
+                    <input type="text" id="cardExp" maxlength="5" placeholder="MM/YY" oninput="fmtExp(this)">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>CVV</label>
+                <input type="password" id="cardCvv" maxlength="3" placeholder="•••" style="max-width:110px;">
+            </div>
+        </div>
+
+        <!-- UPI -->
+        <div class="pay-panel" id="panel-upi">
+            <div class="upi-box">
+                <div style="font-size:2.8rem;">📲</div>
+                <p style="color:var(--muted);font-size:0.88rem;margin-top:8px;">Select your UPI app or enter UPI ID</p>
+                <div class="upi-methods">
+                    <div class="upi-app" onclick="selectUpi(this)">🟢 GPay</div>
+                    <div class="upi-app" onclick="selectUpi(this)">🔵 PhonePe</div>
+                    <div class="upi-app" onclick="selectUpi(this)">🟡 Paytm</div>
+                    <div class="upi-app" onclick="selectUpi(this)">🟠 BHIM</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Or Enter UPI ID</label>
+                <input type="text" id="upiId" placeholder="e.g. yourname@upi">
+            </div>
+        </div>
+
+        <!-- NET BANKING -->
+        <div class="pay-panel" id="panel-netbanking">
+            <div class="bank-grid">
+                <div class="bank-option" onclick="selBank(this)"><span class="bi">🏦</span>SBI</div>
+                <div class="bank-option" onclick="selBank(this)"><span class="bi">🏦</span>HDFC</div>
+                <div class="bank-option" onclick="selBank(this)"><span class="bi">🏦</span>ICICI</div>
+                <div class="bank-option" onclick="selBank(this)"><span class="bi">🏦</span>Axis</div>
+                <div class="bank-option" onclick="selBank(this)"><span class="bi">🏦</span>Kotak</div>
+                <div class="bank-option" onclick="selBank(this)"><span class="bi">🏦</span>Other</div>
+            </div>
+            <div class="form-group">
+                <label>User ID</label>
+                <input type="text" id="bankId" placeholder="Net banking user ID">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="bankPass" placeholder="Password">
+            </div>
+        </div>
+
+        <!-- CASH -->
+        <div class="pay-panel" id="panel-cash">
+            <div class="upi-box">
+                <div style="font-size:2.8rem;">🏥</div>
+                <p style="margin-top:10px;font-weight:700;color:var(--primary-dark);font-size:1rem;">Pay at the Clinic</p>
+                <p style="color:var(--muted);font-size:0.86rem;margin-top:6px;">Your slot is reserved. Please carry <strong id="cashAmt">--</strong> and arrive 10 min early.</p>
+            </div>
+        </div>
+
+        <button class="btn-submit" onclick="processPayment()">🔒 Pay & Confirm Appointment</button>
+        <button class="btn-back" onclick="goBack()">← Back to Details</button>
+    </div>
+
+</div>
+
+<!-- Processing -->
+<div class="processing-overlay" id="processingOverlay">
+    <div class="spinner"></div>
+    <p style="font-weight:600;color:var(--primary-dark);">Processing Payment...</p>
+    <p style="color:var(--muted);font-size:0.85rem;">Please do not close this window</p>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+    <div class="modal">
+        <div class="modal-icon">🎉</div>
+        <h2>Payment Successful!</h2>
+        <p>Your appointment is confirmed. See you soon!</p>
+        <div class="receipt-box">
+            <div class="rrow"><span class="rl">Booking ID</span><span class="rv" id="rec-id" style="color:var(--primary)">--</span></div>
+            <div class="rrow"><span class="rl">Patient</span><span class="rv" id="rec-patient">--</span></div>
+            <div class="rrow"><span class="rl">Doctor</span><span class="rv" id="rec-doctor">--</span></div>
+            <div class="rrow"><span class="rl">Date & Time</span><span class="rv" id="rec-dt">--</span></div>
+            <div class="rrow"><span class="rl">Payment</span><span class="rv" id="rec-method">--</span></div>
+            <div class="rrow"><span class="rl rtotal">Total Paid</span><span class="rv rtotal" id="rec-total">--</span></div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--muted);">📱 Save your Booking ID for reference</p>
+        <button class="modal-btn" onclick="closeModal()">✅ Done</button>
+    </div>
+</div>
+
+<footer>© 2026 MediCare — Online Doctor Appointment System | All Rights Reserved</footer>
+
+<script>
+const BOOKING_CHARGE = 30;
+let cache = {};
+let payMethod = 'card';
+
+document.querySelector('input[name="date"]').min = new Date().toISOString().split('T')[0];
+
+function onDoctorChange(sel) {
+    if (!sel.value) { document.getElementById('docFeeCard').classList.remove('show'); return; }
+    const [name, spec, fee, init] = sel.value.split('|');
+    document.getElementById('docAvatar').textContent = init.slice(0,2);
+    document.getElementById('docNameDisplay').textContent = name;
+    document.getElementById('docSpecDisplay').textContent = spec;
+    document.getElementById('docFeeDisplay').textContent = fee;
+    document.getElementById('docFeeCard').classList.add('show');
+}
+
+document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fd = new FormData(this);
+    const docVal = fd.get('doctor');
+    const [dName, dSpec, dFee] = docVal.split('|');
+    const fee = parseInt(dFee);
+    const total = fee + BOOKING_CHARGE;
+
+    cache = {
+        patient: fd.get('patient_name'), age: fd.get('age'),
+        gender: fd.get('gender'), phone: fd.get('phone'),
+        doctorName: dName, spec: dSpec, fee, total,
+        date: fd.get('date'), time: fd.get('time'),
+        problem: fd.get('problem')
+    };
+
+    const dt = new Date(cache.date + 'T' + cache.time);
+    const dtStr = dt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+    document.getElementById('sum-patient').textContent = cache.patient;
+    document.getElementById('sum-doctor').textContent = dName;
+    document.getElementById('sum-spec').textContent = dSpec;
+    document.getElementById('sum-fee').textContent = '₹' + fee;
+    document.getElementById('sum-total').textContent = '₹' + total;
+    document.getElementById('sum-datetime').textContent = dtStr;
+    document.getElementById('cashAmt').textContent = '₹' + total;
+
+    document.getElementById('page1').classList.remove('active');
+    document.getElementById('page2').classList.add('active');
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step1').classList.add('done');
+    document.getElementById('step2').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function goBack() {
+    document.getElementById('page2').classList.remove('active');
+    document.getElementById('page1').classList.add('active');
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step1').classList.remove('done');
+    document.getElementById('step1').classList.add('active');
+}
+
+function switchTab(id, el) {
+    document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.pay-panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+    payMethod = id;
+}
+function selectUpi(el) { document.querySelectorAll('.upi-app').forEach(u => u.classList.remove('selected')); el.classList.add('selected'); }
+function selBank(el) { document.querySelectorAll('.bank-option').forEach(b => b.classList.remove('selected')); el.classList.add('selected'); }
+
+function fmtCard(inp) {
+    let v = inp.value.replace(/\D/g,'').substring(0,16);
+    inp.value = v.replace(/(.{4})/g,'$1 ').trim();
+    const last = v.slice(12,16);
+    document.getElementById('cardNumDisp').textContent = v.length >= 13 ? `•••• •••• •••• ${last}` : '•••• •••• •••• ••••';
+}
+function fmtExp(inp) {
+    let v = inp.value.replace(/\D/g,'');
+    if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2,4);
+    inp.value = v;
+    document.getElementById('cardExpDisp').textContent = v || 'MM/YY';
+}
+
+function processPayment() {
+    if (payMethod === 'card') {
+        const n = document.getElementById('cardNum').value.replace(/\s/g,'');
+        if (n.length < 16 || !document.getElementById('cardName').value ||
+            document.getElementById('cardExp').value.length < 5 ||
+            document.getElementById('cardCvv').value.length < 3) {
+            alert('Please fill in all card details correctly.'); return;
+        }
+    } else if (payMethod === 'upi') {
+        if (!document.querySelector('.upi-app.selected') && !document.getElementById('upiId').value.trim()) {
+            alert('Please select a UPI app or enter UPI ID.'); return;
+        }
+    } else if (payMethod === 'netbanking') {
+        if (!document.querySelector('.bank-option.selected')) {
+            alert('Please select your bank.'); return;
+        }
+    }
+
+    document.getElementById('processingOverlay').classList.add('show');
+    setTimeout(confirmBooking, 2200);
+}
+
+async function confirmBooking() {
+    document.getElementById('processingOverlay').classList.remove('show');
+
+    const labels = { card: 'Credit/Debit Card', upi: 'UPI', netbanking: 'Net Banking', cash: 'Pay at Clinic' };
+    const dt = new Date(cache.date + 'T' + cache.time);
+    const dtStr = dt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+    // Check if patient is logged in
+    const patient = API.auth.getPatient();
+    if (!patient) {
+        alert('Please login first to book an appointment.');
+        window.location.href = 'login.html';
+        return;
+    }
+
+    try {
+        // Save to MongoDB via backend
+        const data = await API.appointments.book({
+            doctorName: cache.doctorName,
+            specialty: cache.spec,
+            date: cache.date,
+            timeSlot: cache.time,
+            paymentMethod: labels[payMethod],
+            patientName: cache.patient,
+            patientPhone: cache.phone,
+            patientEmail: patient.email || '',
+            paymentDetails: { fee: cache.fee, bookingCharge: BOOKING_CHARGE, total: cache.total }
+        });
+
+        const bookingId = data.bookingId;
+
+        document.getElementById('rec-id').textContent = bookingId;
+        document.getElementById('rec-patient').textContent = cache.patient;
+        document.getElementById('rec-doctor').textContent = cache.doctorName;
+        document.getElementById('rec-dt').textContent = dtStr;
+        document.getElementById('rec-method').textContent = labels[payMethod];
+        document.getElementById('rec-total').textContent = '₹' + cache.total;
+
+        document.getElementById('successModal').classList.add('show');
+        document.getElementById('step2').classList.remove('active');
+        document.getElementById('step2').classList.add('done');
+        document.getElementById('step3').classList.add('done');
+
+        setTimeout(() => showPhoneSMS(bookingId, dtStr, labels[payMethod]), 1200);
+
+    } catch (err) {
+        alert('Booking failed: ' + err.message);
+        document.getElementById('processingOverlay').classList.remove('show');
+    }
+}
+
+function showPhoneSMS(bookingId, dtStr, payMethod) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    const phone = cache.phone;
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    const phone = cache.phone;
+    const maskedPhone = phone.slice(0,2) + 'XXXXXX' + phone.slice(-2);
+
+    document.getElementById('sms-clock-time').textContent = timeStr;
+    document.getElementById('sms-lock-time').textContent = timeStr;
+    document.getElementById('sms-lock-date').textContent = dateStr;
+    document.getElementById('sms-notif-time').textContent = 'now';
+
+    // Different SMS message for cash vs online payment
+    const isCash = payMethod === 'Pay at Clinic';
+    const paymentLine = isCash
+        ? `💵 <span class="hl">Pay at Clinic — ₹${cache.total} due on arrival</span><br>`
+        : `✅ <span class="hl">₹${cache.total} paid via ${payMethod}</span><br>`;
+    const statusLine = isCash
+        ? `Please carry ₹${cache.total} cash and arrive 10 mins early.`
+        : `Your payment is confirmed. Arrive 10 mins early.`;
+
+    document.getElementById('sms-notif-body').innerHTML =
+        `Dear <span class="hl">${cache.patient}</span>, your appointment is <span class="hl">${isCash ? 'RESERVED' : 'CONFIRMED'}</span>!<br>` +
+        `🩺 <span class="hl">${cache.doctorName}</span> (${cache.spec})<br>` +
+        `📅 ${dtStr}<br>` +
+        `🆔 Booking ID: <span class="hl">${bookingId}</span><br>` +
+        paymentLine +
+        statusLine + `<br>Helpline: 1800-MED-CARE`;
+
+    document.getElementById('phoneOverlay').classList.add('show');
+}
+
+function closePhonePopup() {
+    document.getElementById('phoneOverlay').classList.remove('show');
+}
+
+function closeModal() {
+    document.getElementById('successModal').classList.remove('show');
+    document.getElementById('appointmentForm').reset();
+    document.getElementById('docFeeCard').classList.remove('show');
+    document.getElementById('page2').classList.remove('active');
+    document.getElementById('page1').classList.add('active');
+    document.getElementById('step1').classList.remove('done');
+    document.getElementById('step1').classList.add('active');
+    ['step2','step3'].forEach(s => document.getElementById(s).classList.remove('active','done'));
+    // Reset payment tabs
+    document.querySelectorAll('.pay-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+    document.querySelectorAll('.pay-panel').forEach((p,i) => p.classList.toggle('active', i===0));
+    payMethod = 'card';
+    cache = {};
+}
+</script>
+
+
+<!-- ===== PHONE SMS POPUP ===== -->
+<div class="phone-overlay" id="phoneOverlay">
+    <div class="phone-wrap">
+        <p class="phone-label">📱 SMS sent to patient's mobile number</p>
+        <div class="phone-frame">
+            <div class="phone-notch">
+                <div class="notch-cam"></div>
+                <div class="notch-bar"></div>
+                <div class="notch-cam"></div>
+            </div>
+            <div class="phone-screen">
+                <div class="phone-statusbar">
+                    <span id="sms-clock-time">9:41</span>
+                    <div class="statusbar-right">
+                        <span>▲▲▲</span>
+                        <span>WiFi</span>
+                        <span>🔋</span>
+                    </div>
+                </div>
+                <div class="phone-lockarea">
+                    <div class="lock-clock">
+                        <span class="lc-time" id="sms-lock-time">9:41</span>
+                        <span class="lc-date" id="sms-lock-date">Tuesday, 24 February</span>
+                    </div>
+                    <div class="sms-notif-card">
+                        <div class="sms-notif-header">
+                            <div class="sms-notif-appicon">💬</div>
+                            <span class="sms-notif-appname">Messages</span>
+                            <span class="sms-notif-time" id="sms-notif-time">now</span>
+                        </div>
+                        <div class="sms-notif-sender">MediCare Hospital</div>
+                        <div class="sms-notif-body" id="sms-notif-body">Loading...</div>
+                    </div>
+                    <div class="phone-hint">
+                        slide to view
+                        <div class="phone-hint-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="phone-close-btn" onclick="closePhonePopup()">✓ Got it</button>
+    </div>
+</div>
+
+</body>
+</html>

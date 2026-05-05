@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Doctors - MediCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6faf;
+            --primary-dark: #14527f;
+            --accent: #00bfa5;
+            --bg: #f0f6fb;
+            --white: #fff;
+            --text: #1e2a38;
+            --muted: #5c7a99;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+        .logo span { color: var(--accent); }
+        nav a {
+            color: rgba(255,255,255,0.85);
+            margin-left: 28px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+        nav a:hover { color: #fff; }
+        nav a.admin-btn {
+            background: var(--accent);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            padding: 50px 20px 20px;
+        }
+        .page-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary-dark);
+        }
+        .page-title p { color: var(--muted); margin-top: 8px; }
+
+        .search-bar {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .search-bar input {
+            padding: 10px 20px;
+            width: 340px;
+            max-width: 90%;
+            border: 1.5px solid #cde0f0;
+            border-radius: 30px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-bar input:focus { border-color: var(--primary); }
+
+        .doctor-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            padding: 0 40px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .doctor-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 28px 24px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+            text-align: center;
+            transition: transform 0.22s, box-shadow 0.22s;
+        }
+        .doctor-card:hover { transform: translateY(-6px); box-shadow: 0 10px 30px rgba(0,0,0,0.11); }
+
+        .doctor-avatar {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+        .doctor-card h3 {
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .badge {
+            display: inline-block;
+            background: #e8f4ff;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .doctor-info { color: var(--muted); font-size: 0.88rem; margin-bottom: 5px; }
+
+        .btn {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 10px 22px;
+            background: var(--primary);
+            color: white;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        footer {
+            background: var(--primary-dark);
+            color: rgba(255,255,255,0.8);
+            text-align: center;
+            padding: 18px;
+            font-size: 0.9rem;
+        }
+    </style>
+<script src="/api.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="logo">Medi<span>Care</span> 🏥</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="doctors.html" class="active">Doctors</a>
+        <a href="book.html">Book Appointment</a>
+        <a href="login.html">My Account</a>
+        <a href="status.html">Track Appointment</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="about.html">About Us</a>
+        <a href="admin.html" class="admin-btn">Admin</a>
+    </nav>
+</header>
+
+<div class="page-title">
+    <h1>Meet Our Specialists</h1>
+    <p>Experienced doctors across all major medical fields, ready to help you.</p>
+</div>
+
+<div class="search-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Search by name or specialization..." oninput="filterDoctors()">
+</div>
+
+<div class="doctor-container" id="doctorGrid">
+
+    <div class="doctor-card" data-name="Dr. Amit Sharma" data-spec="Cardiologist">
+        <div class="doctor-avatar">AS</div>
+        <h3>Dr. Amit Sharma</h3>
+        <span class="badge">❤️ Cardiologist</span>
+        <p class="doctor-info">🕐 10 AM – 2 PM</p>
+        <p class="doctor-info">🏥 City Care Hospital</p>
+        <p class="doctor-info">⭐ 4.9 · 12 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Neha Verma" data-spec="Dermatologist">
+        <div class="doctor-avatar">NV</div>
+        <h3>Dr. Neha Verma</h3>
+        <span class="badge">🌿 Dermatologist</span>
+        <p class="doctor-info">🕐 12 PM – 4 PM</p>
+        <p class="doctor-info">🏥 Skin Health Clinic</p>
+        <p class="doctor-info">⭐ 4.8 · 9 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Rahul Mehta" data-spec="Orthopedic">
+        <div class="doctor-avatar">RM</div>
+        <h3>Dr. Rahul Mehta</h3>
+        <span class="badge">🦴 Orthopedic</span>
+        <p class="doctor-info">🕐 9 AM – 1 PM</p>
+        <p class="doctor-info">🏥 Bone & Joint Center</p>
+        <p class="doctor-info">⭐ 4.7 · 14 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Priya Nair" data-spec="Pediatrician">
+        <div class="doctor-avatar">PN</div>
+        <h3>Dr. Priya Nair</h3>
+        <span class="badge">👶 Pediatrician</span>
+        <p class="doctor-info">🕐 11 AM – 3 PM</p>
+        <p class="doctor-info">🏥 Happy Kids Clinic</p>
+        <p class="doctor-info">⭐ 4.9 · 8 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Karan Patel" data-spec="Neurologist">
+        <div class="doctor-avatar">KP</div>
+        <h3>Dr. Karan Patel</h3>
+        <span class="badge">🧠 Neurologist</span>
+        <p class="doctor-info">🕐 2 PM – 6 PM</p>
+        <p class="doctor-info">🏥 Brain & Spine Hospital</p>
+        <p class="doctor-info">⭐ 4.8 · 16 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Sneha Kulkarni" data-spec="Gynecologist">
+        <div class="doctor-avatar">SK</div>
+        <h3>Dr. Sneha Kulkarni</h3>
+        <span class="badge">🌸 Gynecologist</span>
+        <p class="doctor-info">🕐 10 AM – 1 PM</p>
+        <p class="doctor-info">🏥 Women's Care Center</p>
+        <p class="doctor-info">⭐ 4.9 · 11 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Arjun Singh" data-spec="ENT Specialist">
+        <div class="doctor-avatar">AS</div>
+        <h3>Dr. Arjun Singh</h3>
+        <span class="badge">👂 ENT Specialist</span>
+        <p class="doctor-info">🕐 3 PM – 7 PM</p>
+        <p class="doctor-info">🏥 Ear Nose Throat Clinic</p>
+        <p class="doctor-info">⭐ 4.7 · 10 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Meera Joshi" data-spec="Ophthalmologist">
+        <div class="doctor-avatar">MJ</div>
+        <h3>Dr. Meera Joshi</h3>
+        <span class="badge">👁️ Ophthalmologist</span>
+        <p class="doctor-info">🕐 9 AM – 12 PM</p>
+        <p class="doctor-info">🏥 Vision Eye Hospital</p>
+        <p class="doctor-info">⭐ 4.8 · 7 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Vikram Rao" data-spec="General Physician">
+        <div class="doctor-avatar">VR</div>
+        <h3>Dr. Vikram Rao</h3>
+        <span class="badge">🩺 General Physician</span>
+        <p class="doctor-info">🕐 8 AM – 11 AM</p>
+        <p class="doctor-info">🏥 Family Health Clinic</p>
+        <p class="doctor-info">⭐ 4.6 · 18 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+    <div class="doctor-card" data-name="Dr. Anjali Deshmukh" data-spec="Psychiatrist">
+        <div class="doctor-avatar">AD</div>
+        <h3>Dr. Anjali Deshmukh</h3>
+        <span class="badge">🧘 Psychiatrist</span>
+        <p class="doctor-info">🕐 4 PM – 8 PM</p>
+        <p class="doctor-info">🏥 Mind Wellness Center</p>
+        <p class="doctor-info">⭐ 4.9 · 13 yrs experience</p>
+        <a href="book.html" class="btn">Book Appointment</a>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 MediCare — Online Doctor Appointment System | All Rights Reserved
+</footer>
+
+<script>
+function filterDoctors() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.doctor-card').forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const spec = card.dataset.spec.toLowerCase();
+        card.style.display = (name.includes(q) || spec.includes(q)) ? '' : 'none';
+    });
+}
+</script>
+
+</body>
+</html>

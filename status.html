@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Appointment - MediCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6faf; --primary-dark: #14527f; --accent: #00bfa5;
+            --bg: #f0f6fb; --white: #fff; --text: #1e2a38; --muted: #5c7a99; --border: #cde0f0;
+            --success: #10b981; --warning: #f59e0b; --danger: #e53935;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+        header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+        .logo span { color: var(--accent); }
+        nav a { color: rgba(255,255,255,0.85); margin-left: 28px; text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+        nav a:hover { color: #fff; }
+        nav a.admin-btn { background: var(--accent); color: #fff; padding: 8px 18px; border-radius: 20px; }
+
+        .page-title { text-align: center; padding: 44px 20px 16px; }
+        .page-title h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary-dark); }
+        .page-title p { color: var(--muted); margin-top: 8px; }
+
+        .search-box {
+            max-width: 520px; margin: 0 auto 40px;
+            background: white; padding: 30px 34px; border-radius: 14px;
+            box-shadow: 0 6px 28px rgba(0,0,0,0.08);
+        }
+        .search-row { display: flex; gap: 10px; }
+        .search-row input {
+            flex: 1; padding: 12px 16px; border: 1.5px solid var(--border);
+            border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+            outline: none; transition: border-color 0.2s;
+        }
+        .search-row input:focus { border-color: var(--primary); }
+        .search-row input::placeholder { color: #aac4dc; }
+        .btn-search {
+            padding: 12px 22px; background: var(--primary); color: white;
+            border: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+            cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .btn-search:hover { background: var(--primary-dark); }
+        .search-hint { font-size: 0.8rem; color: var(--muted); margin-top: 10px; text-align: center; }
+
+        /* Result card */
+        .result-wrap { max-width: 520px; margin: 0 auto 60px; display: none; animation: fadeUp 0.4s ease; }
+        .result-wrap.show { display: block; }
+
+        .result-card {
+            background: white; border-radius: 14px;
+            box-shadow: 0 6px 28px rgba(0,0,0,0.08); overflow: hidden;
+        }
+        .result-header {
+            padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .result-header h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+        .big-badge {
+            padding: 8px 20px; border-radius: 20px; font-weight: 700; font-size: 0.9rem;
+        }
+        .badge-Paid     { background: #d1fae5; color: #065f46; }
+        .badge-Approved { background: #dbeafe; color: #1e40af; }
+        .badge-Pending  { background: #fef3c7; color: #b45309; }
+        .badge-Cancelled{ background: #fee2e2; color: #991b1b; }
+
+        .result-body { padding: 0 24px 24px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+        .info-item { background: var(--bg); padding: 14px 16px; border-radius: 9px; }
+        .info-item .ii-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+        .info-item .ii-val { font-weight: 600; font-size: 0.93rem; }
+
+        /* Timeline */
+        .timeline { margin-top: 18px; }
+        .timeline-title { font-size: 0.82rem; text-transform: uppercase; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; margin-bottom: 14px; }
+        .tl-step { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+        .tl-dot {
+            width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+        }
+        .tl-dot.done { background: #d1fae5; }
+        .tl-dot.active-step { background: #dbeafe; }
+        .tl-dot.waiting { background: #f1f5f9; }
+        .tl-info .tl-label { font-weight: 600; font-size: 0.88rem; }
+        .tl-info .tl-sub { font-size: 0.78rem; color: var(--muted); }
+
+        .btn-cancel-appt {
+            width: 100%; padding: 11px; background: transparent; color: var(--danger);
+            border: 1.5px solid var(--danger); border-radius: 8px; font-weight: 600;
+            font-size: 0.9rem; cursor: pointer; font-family: 'DM Sans', sans-serif;
+            margin-top: 14px; transition: all 0.2s;
+        }
+        .btn-cancel-appt:hover { background: #fee2e2; }
+
+        .not-found {
+            text-align: center; padding: 40px 20px;
+            background: white; border-radius: 14px;
+            box-shadow: 0 6px 28px rgba(0,0,0,0.08);
+        }
+        .not-found .nf-icon { font-size: 3rem; margin-bottom: 12px; }
+        .not-found h3 { color: var(--primary-dark); margin-bottom: 8px; font-family: 'Playfair Display', serif; }
+        .not-found p { color: var(--muted); font-size: 0.9rem; }
+
+        footer { background: var(--primary-dark); color: rgba(255,255,255,0.8); text-align: center; padding: 18px; font-size: 0.9rem; margin-top: 20px; }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+<script src="/api.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="logo">Medi<span>Care</span> 🏥</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="book.html">Book Appointment</a>
+        <a href="status.html">Track Appointment</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="about.html">About Us</a>
+        <a href="admin.html" class="admin-btn">Admin</a>
+    </nav>
+</header>
+
+<div class="page-title">
+    <h1>🔍 Track Your Appointment</h1>
+    <p>Enter your Booking ID or Phone Number to check your appointment status</p>
+</div>
+
+<div class="search-box">
+    <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Enter Booking ID (e.g. APPT-4821) or Phone Number" onkeydown="if(event.key==='Enter')searchAppt()">
+        <button class="btn-search" onclick="searchAppt()">🔍 Search</button>
+    </div>
+    <p class="search-hint">You can search by Booking ID or your registered 10-digit phone number</p>
+</div>
+
+<div class="result-wrap" id="resultWrap"></div>
+
+<footer>© 2026 MediCare — Online Doctor Appointment System | All Rights Reserved</footer>
+
+<script>
+async function searchAppt() {
+    const raw = document.getElementById('searchInput').value.trim();
+    const q   = raw.toUpperCase();
+    if (!q) return;
+
+    const wrap = document.getElementById('resultWrap');
+    wrap.classList.add('show');
+    wrap.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);">⏳ Searching...</div>';
+
+    try {
+        let found = [];
+        if (q.startsWith('MC')) {
+            // Booking ID search
+            const appt = await API.appointments.checkStatus(q);
+            found = [appt];
+        } else {
+            // Phone number search
+            found = await API.appointments.checkByPhone(raw);
+        }
+        wrap.innerHTML = found.map(a => buildCard(a)).join('');
+    } catch (err) {
+        wrap.innerHTML = `
+            <div class="not-found">
+                <div class="nf-icon">😕</div>
+                <h3>No Appointment Found</h3>
+                <p>${err.message || "We couldn't find any appointment with that ID or phone number."}<br>
+                Please double-check and try again.</p>
+            </div>`;
+    }
+}
+
+function buildCard(a) {
+    const statusMap = { 'Pending': 1, 'Confirmed': 2, 'Completed': 3, 'Cancelled': 0 };
+    const step = statusMap[a.status] || 1;
+
+    const tl = [
+        { icon: '📝', label: 'Appointment Booked',  sub: `Booking ID: ${a.bookingId}`, state: step >= 1 ? 'done' : 'waiting' },
+        { icon: '💰', label: 'Payment Confirmed',    sub: a.paymentMethod || 'Pending', state: step >= 2 ? 'done' : (step === 1 ? 'active-step' : 'waiting') },
+        { icon: '✅', label: 'Doctor Confirmed',     sub: a.doctorName,                 state: step >= 3 ? 'done' : (step === 2 ? 'active-step' : 'waiting') },
+        { icon: '🏥', label: 'Visit Completed',      sub: `${a.date} at ${a.timeSlot}`, state: step >= 4 ? 'done' : 'waiting' }
+    ];
+    if (a.status === 'Cancelled') {
+        tl[1] = { icon: '❌', label: 'Appointment Cancelled', sub: 'This appointment was cancelled', state: 'done' };
+        tl[2] = { icon: '—', label: 'Not applicable', sub: '', state: 'waiting' };
+        tl[3] = { icon: '—', label: 'Not applicable', sub: '', state: 'waiting' };
+    }
+
+    const cancelBtn = (a.status !== 'Cancelled' && a.status !== 'Completed')
+        ? `<button class="btn-cancel-appt" onclick="cancelAppt('${a.bookingId}')">❌ Cancel This Appointment</button>` : '';
+
+    const bookedOn = a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-IN') : '';
+
+    return `
+        <div class="result-card" style="margin-bottom:20px;">
+            <div class="result-header" style="background:#f7fafd;border-bottom:1px solid var(--border);">
+                <div>
+                    <h3>Booking ID: ${a.bookingId}</h3>
+                    <p style="color:var(--muted);font-size:0.82rem;margin-top:3px;">Booked on ${bookedOn}</p>
+                </div>
+                <span class="big-badge badge-${a.status}">${a.status}</span>
+            </div>
+            <div class="result-body">
+                <div class="info-grid">
+                    <div class="info-item"><div class="ii-label">Patient</div><div class="ii-val">👤 ${a.patientName}</div></div>
+                    <div class="info-item"><div class="ii-label">Doctor</div><div class="ii-val">🩺 ${a.doctorName}</div></div>
+                    <div class="info-item"><div class="ii-label">Date & Time</div><div class="ii-val">📅 ${a.date} ${a.timeSlot}</div></div>
+                    <div class="info-item"><div class="ii-label">Payment</div><div class="ii-val">${a.paymentMethod || '—'}</div></div>
+                    <div class="info-item"><div class="ii-label">Phone</div><div class="ii-val">📱 ${a.patientPhone}</div></div>
+                </div>
+                <div class="timeline">
+                    <div class="timeline-title">📍 Appointment Progress</div>
+                    ${tl.map(t => `
+                        <div class="tl-step">
+                            <div class="tl-dot ${t.state}">${t.icon}</div>
+                            <div class="tl-info">
+                                <div class="tl-label" style="color:${t.state==='waiting'?'var(--muted)':'var(--text)'}">${t.label}</div>
+                                <div class="tl-sub">${t.sub}</div>
+                            </div>
+                        </div>`).join('')}
+                </div>
+                ${cancelBtn}
+            </div>
+        </div>`;
+}
+
+async function cancelAppt(bookingId) {
+    if (!confirm('Are you sure you want to cancel this appointment?')) return;
+    try {
+        await API.appointments.cancel(bookingId);
+        searchAppt(); // refresh
+    } catch (err) {
+        alert('Cancel failed: ' + err.message + '\nPlease login first if not logged in.');
+    }
+}
+</script>
+</body>
+</html>

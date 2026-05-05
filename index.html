@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare - Online Doctor Appointment System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6faf;
+            --primary-dark: #14527f;
+            --accent: #00bfa5;
+            --bg: #f0f6fb;
+            --white: #ffffff;
+            --text: #1e2a38;
+            --muted: #5c7a99;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; letter-spacing: 0.5px; }
+        .logo span { color: var(--accent); }
+        nav a {
+            color: rgba(255,255,255,0.85);
+            margin-left: 28px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+        nav a:hover, nav a.active { color: #fff; }
+        nav a.admin-btn {
+            background: var(--accent);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            margin-left: 28px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #1e90c0 100%);
+            color: white;
+            padding: 90px 40px 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Floating medicine background icons */
+        .hero-bg-icons {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .hero-bg-icons span {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.09;
+            animation: floatUp linear infinite;
+            user-select: none;
+        }
+        @keyframes floatUp {
+            0%   { transform: translateY(100%) rotate(0deg);   opacity: 0; }
+            10%  { opacity: 0.09; }
+            90%  { opacity: 0.09; }
+            100% { transform: translateY(-120%) rotate(360deg); opacity: 0; }
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+            top: -200px; right: -100px;
+        }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 18px;
+            animation: fadeUp 0.7s ease both;
+        }
+        .hero p {
+            font-size: 1.15rem;
+            color: rgba(255,255,255,0.85);
+            max-width: 500px;
+            margin: 0 auto 32px;
+            animation: fadeUp 0.7s ease 0.15s both;
+        }
+        .hero-btns { animation: fadeUp 0.7s ease 0.3s both; }
+        .btn {
+            display: inline-block;
+            padding: 13px 30px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--accent); color: #fff; margin-right: 12px; }
+        .btn-primary:hover { background: #00a895; transform: translateY(-2px); }
+        .btn-outline { border: 2px solid rgba(255,255,255,0.7); color: #fff; }
+        .btn-outline:hover { background: rgba(255,255,255,0.12); }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 50px 40px;
+            background: var(--white);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            flex-wrap: wrap;
+        }
+        .stat-item { text-align: center; }
+        .stat-item h3 { font-family: 'Playfair Display', serif; font-size: 2.4rem; color: var(--primary); }
+        .stat-item p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+        .features {
+            padding: 70px 40px;
+            max-width: 1150px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .features h2 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary-dark); margin-bottom: 10px; }
+        .features-sub { color: var(--muted); font-size: 0.97rem; margin-bottom: 40px; }
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        @media (max-width: 900px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .features-grid { grid-template-columns: 1fr; } }
+        .feature-card {
+            background: var(--white);
+            padding: 32px 26px;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            transition: transform 0.22s, box-shadow 0.22s;
+            text-align: left;
+            border-top: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.25s ease;
+            transform-origin: left;
+        }
+        .feature-card:hover::before { transform: scaleX(1); }
+        .feature-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, #e8f4ff, #d0f0ea);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .feature-card h3 { color: var(--primary-dark); margin-bottom: 10px; font-size: 1.05rem; font-weight: 600; }
+        .feature-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; margin-bottom: 14px; }
+        .feature-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #e8f4ff;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* How it works */
+        .how-it-works {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            padding: 70px 40px;
+            text-align: center;
+            color: white;
+        }
+        .how-it-works h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 10px; }
+        .how-it-works p.sub { color: rgba(255,255,255,0.75); margin-bottom: 50px; font-size: 0.97rem; }
+        .steps { display: flex; justify-content: center; gap: 0; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+        .step {
+            flex: 1;
+            min-width: 180px;
+            max-width: 220px;
+            position: relative;
+            padding: 10px 16px;
+        }
+        .step:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -14px;
+            top: 28px;
+            font-size: 1.4rem;
+            color: rgba(255,255,255,0.4);
+        }
+        .step-num {
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0 auto 14px;
+        }
+        .step h4 { font-size: 0.97rem; font-weight: 600; margin-bottom: 8px; }
+        .step p { font-size: 0.83rem; color: rgba(255,255,255,0.72); line-height: 1.5; }
+
+        footer {
+            background: var(--primary-dark);
+            color: rgba(255,255,255,0.8);
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+<script src="/api.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="logo">Medi<span>Care</span> 🏥</div>
+    <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="book.html">Book Appointment</a>
+        <a href="login.html">My Account</a>
+        <a href="status.html">Track Appointment</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="about.html">About Us</a>
+        <a href="admin.html" class="admin-btn">Admin</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <!-- Floating medicine background -->
+    <div class="hero-bg-icons" id="heroBgIcons"></div>
+    <h1>Your Health, Our Priority</h1>
+    <p>Book doctor appointments online quickly, easily, and from the comfort of your home.</p>
+    <div class="hero-btns">
+        <a href="book.html" class="btn btn-primary">📅 Book Appointment</a>
+        <a href="doctors.html" class="btn btn-outline">Meet Our Doctors</a>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="stat-item"><h3>10+</h3><p>Specialist Doctors</p></div>
+    <div class="stat-item"><h3>500+</h3><p>Happy Patients</p></div>
+    <div class="stat-item"><h3>24/7</h3><p>Online Booking</p></div>
+    <div class="stat-item"><h3>98%</h3><p>Satisfaction Rate</p></div>
+</section>
+
+<section class="features">
+    <h2>Why Choose MediCare?</h2>
+    <p class="features-sub">Everything you need for a smooth, stress-free healthcare experience — all in one place.</p>
+    <div class="features-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon">🩺</div>
+            <h3>Expert Doctors</h3>
+            <p>Consult with verified, experienced specialists across 10+ medical fields including Cardiology, Neurology, Dermatology, and more. All doctors are certified and background-checked.</p>
+            <div class="feature-tags">
+                <span class="tag">Verified Specialists</span>
+                <span class="tag">10+ Fields</span>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Instant Booking</h3>
+            <p>Book your appointment in under 2 minutes from anywhere, anytime. Choose your preferred doctor, date, and time slot — no waiting on phone calls or queues.</p>
+            <div class="feature-tags">
+                <span class="tag">24/7 Available</span>
+                <span class="tag">No Queue</span>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Secure & Private</h3>
+            <p>Your personal health data and medical history are completely safe with us. We use encrypted storage and never share your information with third parties.</p>
+            <div class="feature-tags">
+                <span class="tag">Data Encrypted</span>
+                <span class="tag">100% Confidential</span>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Easy to Use</h3>
+            <p>Our simple, clean interface is designed for patients of all ages — from students to senior citizens. No technical knowledge needed. Just fill in your details and book!</p>
+            <div class="feature-tags">
+                <span class="tag">Beginner Friendly</span>
+                <span class="tag">All Devices</span>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📋</div>
+            <h3>Appointment Tracking</h3>
+            <p>Every booking gets a unique Appointment ID so you can easily track its status — Pending, Approved, or Cancelled — at any time through our admin dashboard.</p>
+            <div class="feature-tags">
+                <span class="tag">Unique Booking ID</span>
+                <span class="tag">Live Status</span>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🏥</div>
+            <h3>Multi-Speciality Care</h3>
+            <p>From routine checkups with a General Physician to specialized care in Psychiatry, Ophthalmology, Gynaecology, and Paediatrics — MediCare covers all your family's health needs.</p>
+            <div class="feature-tags">
+                <span class="tag">Family Care</span>
+                <span class="tag">All Specialities</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-it-works">
+    <h2>How It Works</h2>
+    <p class="sub">Book your doctor appointment in just 4 simple steps.</p>
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <h4>Browse Doctors</h4>
+            <p>Explore our verified specialists and choose the right doctor for your health needs.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <h4>Fill the Form</h4>
+            <p>Enter your name, contact details, preferred date, time, and describe your problem.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <h4>Get Confirmed</h4>
+            <p>Receive your unique Booking ID instantly after submitting your appointment request.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">4</div>
+            <h4>Visit & Recover</h4>
+            <p>Show up at your scheduled time and get the expert care you deserve. Stay healthy!</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    © 2026 MediCare — Online Doctor Appointment System | All Rights Reserved
+</footer>
+
+
+<script>
+// Generate floating medicine background icons
+const icons = ['💊','🩺','🏥','💉','🩹','❤️','🔬','🩻','💊','🧬','⚕️','🩺','💊','🏥'];
+const container = document.getElementById('heroBgIcons');
+if (container) {
+    icons.forEach((icon, i) => {
+        const span = document.createElement('span');
+        span.textContent = icon;
+        const left = (i * 7.4 + Math.random() * 5) % 100;
+        const duration = 8 + Math.random() * 10;
+        const delay = Math.random() * 8;
+        const size = 1.4 + Math.random() * 1.8;
+        span.style.cssText = `left:${left}%;bottom:-5%;font-size:${size}rem;animation-duration:${duration}s;animation-delay:${delay}s;`;
+        container.appendChild(span);
+    });
+}
+</script>
+</body>
+</html>
