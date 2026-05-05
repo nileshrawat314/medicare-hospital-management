@@ -94,7 +94,7 @@ cd backend
 npm install
 ```
 
-**4. Configure environment** *(optional — defaults work for local dev)*
+**4. Configure environment** 
 ```bash
 # backend/.env
 PORT=5000
@@ -111,19 +111,6 @@ npm start
 ```
 http://localhost:5000
 ```
-
----
-
-## 🔐 Default Credentials
-
-| Role | Username | Password |
-|------|----------|----------|
-| Admin | `admin` | `admin123` |
-
-> ⚠️ Change the admin password after first login.
-
----
-
 ## 📡 API Endpoints
 
 ### Auth
